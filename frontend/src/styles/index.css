@@ -1,0 +1,913 @@
+:root {
+  --nv-primary: #7952D9;
+  --nv-primary-hover: #623CC1;
+  --nv-accent: #4776FF;
+  --nv-link: #3058C9; /* Darker Nova Blue for readable small text. */
+  --nv-text: #17152E;
+  --nv-text-muted: #514C68;
+  --nv-canvas: #F7F8FF;
+  --nv-selection: #EDE8FF;
+  --nv-surface: #FFFFFF;
+  --nv-surface-tinted: #F0F1FA;
+  --nv-border: #DCD9EB;
+  --nv-border-control: #827C9A;
+  --nv-brand-border: #ACA0EA;
+  --nv-focus: var(--nv-accent);
+  --nv-success: #166044;
+  --nv-success-bg: #E4F6EC;
+  --nv-warning: #734706;
+  --nv-warning-bg: #FFF3DA;
+  --nv-warning-border: #D6AB58;
+  --nv-danger: #A12D3F;
+  --nv-danger-hover: #822133;
+  --nv-danger-bg: #FDE9EE;
+  --nv-backdrop: rgb(23 21 46 / 58%);
+  --nv-shadow-color: rgb(23 21 46 / 13%);
+  --nv-card-shadow: 0 0.25rem 0.9rem rgb(23 21 46 / 6%);
+  --nv-dialog-shadow: 0 0.75rem 2.25rem var(--nv-shadow-color);
+  --nv-control-radius: 0.45rem;
+  --nv-card-radius: 0.85rem;
+  --nv-control-height: 2.75rem;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--nv-text);
+  background: var(--nv-canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:where(a, summary) {
+  color: var(--nv-link);
+  text-underline-offset: 0.18em;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--nv-focus);
+  outline-offset: 3px;
+}
+
+:where(input[type="checkbox"], input[type="radio"], progress) {
+  accent-color: var(--nv-primary);
+}
+
+:where(.application-form, .resume-review, .application-auth, dialog) :where(button, input, select, textarea) {
+  font: inherit;
+}
+
+:where(.application-form, .resume-review, .application-auth, dialog) :where(
+  button, input:not([type="radio"], [type="checkbox"]), select
+) {
+  min-height: var(--nv-control-height);
+}
+
+:where(.application-form, .resume-review) input[type="file"] {
+  max-width: 100%;
+  color: var(--nv-text);
+}
+
+input::file-selector-button {
+  margin-inline-end: 0.6rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--nv-brand-border);
+  border-radius: var(--nv-control-radius);
+  background: var(--nv-selection);
+  color: var(--nv-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--nv-selection);
+  color: var(--nv-text);
+}
+
+:where(.application-auth, .application-form, .table-container, .assistant-choices a,
+  .home-features section, .resume-panel, .recommendation-card, .comparison-card) {
+  box-shadow: var(--nv-card-shadow);
+}
+
+:where(dialog) {
+  background: var(--nv-surface);
+  box-shadow: var(--nv-dialog-shadow);
+}
+
+:where(dialog)::backdrop {
+  background: var(--nv-backdrop);
+}
+
+:where([role="status"]) {
+  color: var(--nv-text-muted);
+}
+
+.success {
+  color: var(--nv-success);
+}
+
+:where([role="alert"]) {
+  color: var(--nv-danger);
+}
+
+.page {
+  max-width: 86rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+
+.brand {
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+footer {
+  color: var(--nv-text-muted);
+  font-size: 0.95rem;
+}
+
+.page-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.page-nav a {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--nv-control-radius);
+  color: var(--nv-text-muted);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.page-nav a[aria-current] {
+  border-color: var(--nv-brand-border);
+  background: var(--nv-selection);
+  color: var(--nv-link);
+}
+
+.page-nav a:hover {
+  background: var(--nv-selection);
+}
+
+.page-nav a:focus-visible {
+  outline: 3px solid var(--nv-focus);
+  outline-offset: 3px;
+}
+
+.assistant-landing {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-top: clamp(0.5rem, 3vw, 2rem);
+  text-align: center;
+}
+
+.assistant-landing h1 {
+  margin-inline: auto;
+}
+
+.assistant-subtitle {
+  max-width: 38rem;
+  margin: 0 auto;
+  color: var(--nv-text-muted);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+}
+
+.assistant-instruction {
+  margin: clamp(1.5rem, 4vw, 2.5rem) 0 1rem;
+  font-weight: 650;
+}
+
+.assistant-choices {
+  --assistant-card-gap: clamp(1rem, 3vw, 1.5rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--assistant-card-gap);
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+
+.assistant-choices a,
+.assistant-coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+  background: var(--nv-surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.assistant-choices a:hover,
+.assistant-choices a:focus-visible {
+  border-color: var(--nv-accent);
+  background: var(--nv-selection);
+}
+
+.assistant-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.7rem;
+  background: var(--nv-selection);
+  color: var(--nv-link);
+}
+
+.assistant-choices h2 {
+  margin: 1rem 0 0.35rem;
+  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  line-height: 1.2;
+}
+
+.assistant-choices p {
+  margin: 0 0 0.75rem;
+  color: var(--nv-text-muted);
+}
+
+.assistant-choice-arrow {
+  align-self: flex-end;
+  margin-top: auto;
+  color: var(--nv-link);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.assistant-coming-soon {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--assistant-card-gap)) / 2);
+  height: auto;
+}
+
+.assistant-coming-soon-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.assistant-coming-soon-label {
+  padding: 0.2rem 0.65rem;
+  border-radius: 1rem;
+  background: var(--nv-selection);
+  color: var(--nv-link);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.assistant-privacy-note {
+  margin: 1.25rem 0 0;
+  color: var(--nv-text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 40rem) {
+  .assistant-choices {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+
+  .assistant-coming-soon {
+    width: 100%;
+  }
+}
+
+.assistant-choices a:focus-visible,
+.ai-workflow-back:focus-visible {
+  outline: 3px solid var(--nv-focus);
+  outline-offset: 3px;
+}
+
+.assistant-feature {
+  max-width: 68rem;
+}
+
+.assistant-feature h1 {
+  margin-top: 0.75rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.ai-workflow-navigation {
+  margin-bottom: 1rem;
+}
+
+.ai-workflow-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--nv-control-height);
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--nv-accent);
+  border-radius: var(--nv-control-radius);
+  background: var(--nv-surface);
+  color: var(--nv-link);
+  font-weight: 650;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ai-workflow-back:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ai-workflow-back:not(:disabled):hover {
+  background: var(--nv-selection);
+}
+
+.ai-workflow-back svg {
+  flex-shrink: 0;
+}
+
+.applications {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(1.75rem, 4vw, 3rem) 0;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--nv-link);
+  font-weight: 650;
+}
+
+h1 {
+  max-width: 800px;
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.5rem, 7vw, 4.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+
+.intro {
+  max-width: 560px;
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--nv-text-muted);
+}
+
+.application-list,
+.add-application,
+.job-description {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+:is(.application-list, .add-application, .job-description) > h2 {
+  margin: 0 0 0.75rem;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+.error {
+  color: var(--nv-danger);
+}
+
+.table-container,
+.application-form {
+  background: var(--nv-surface);
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+}
+
+.table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.table-container:focus-visible,
+.table-container :is(input, select, button):focus-visible,
+.delete-dialog button:focus-visible,
+.application-form :is(input, select, textarea, button):focus-visible {
+  outline: 3px solid var(--nv-focus);
+  outline-offset: 3px;
+}
+
+.application-form {
+  padding: 1rem;
+}
+
+.application-auth {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 28rem);
+  margin: clamp(0.5rem, 2vw, 1.5rem) auto 0;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+  background: var(--nv-surface);
+}
+
+.application-auth > h1 {
+  margin: 0 0 0.25rem;
+  text-align: center;
+  font-size: clamp(1.75rem, 5vw, 2.125rem);
+  line-height: 1.2;
+}
+
+.application-auth > p,
+.application-auth .application-form > p:first-child {
+  margin: 0;
+}
+
+.application-auth .application-form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.application-auth .application-form-actions button {
+  width: 100%;
+}
+
+.application-auth label + label {
+  margin-top: 0.75rem;
+}
+
+.application-oauth button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  min-height: var(--nv-control-height);
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--nv-border-control);
+  border-radius: var(--nv-card-radius);
+  background: var(--nv-surface);
+  color: var(--nv-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.application-oauth svg {
+  flex: none;
+}
+
+.application-oauth button:hover:enabled {
+  border-color: var(--nv-accent);
+  background: var(--nv-selection);
+}
+
+.application-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--nv-text-muted);
+  text-align: center;
+}
+
+.application-auth-divider::before,
+.application-auth-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--nv-border);
+}
+
+.application-oauth button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.application-oauth button:focus-visible {
+  outline: 3px solid var(--nv-focus);
+  outline-offset: 3px;
+}
+
+.application-auth-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.application-auth-switch button,
+.application-sign-out button {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+  background: var(--nv-surface);
+  color: var(--nv-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.application-auth-switch a {
+  color: var(--nv-link);
+}
+
+.application-auth-switch button:hover:enabled,
+.application-sign-out button:hover:enabled,
+.row-actions button[type="button"]:not(.confirm-delete-button):hover:enabled,
+.application-form button[type="reset"]:hover:enabled {
+  background: var(--nv-selection);
+}
+
+.application-auth-switch :focus-visible,
+.application-sign-out button:focus-visible {
+  outline: 3px solid var(--nv-focus);
+  outline-offset: 3px;
+}
+
+.application-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.application-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+
+.application-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 650;
+}
+
+.application-form :is(input, select, textarea, button),
+.table-container :is(input, select, button),
+.delete-dialog button {
+  border-radius: var(--nv-control-radius);
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+}
+
+.application-form :is(input, select, textarea),
+.inline-edit-input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--nv-border-control);
+  color: inherit;
+  background: var(--nv-surface);
+  font-weight: 400;
+}
+
+.job-description .application-fields {
+  margin-bottom: 1rem;
+}
+
+.job-description textarea {
+  resize: vertical;
+}
+
+.application-form button,
+.table-container button,
+.delete-dialog button {
+  border: 1px solid transparent;
+  background: var(--nv-primary);
+  color: var(--nv-surface);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.application-form-actions {
+  margin-top: 1rem;
+}
+
+.application-form button:disabled,
+.table-container button:disabled,
+.delete-dialog button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.row-actions,
+.application-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.table-container .row-actions {
+  flex-wrap: nowrap;
+}
+
+.table-container .row-actions button {
+  white-space: nowrap;
+}
+
+.row-actions button[type="button"],
+.application-form button[type="reset"] {
+  border-color: var(--nv-border-control);
+  background: var(--nv-surface);
+  color: var(--nv-link);
+}
+
+.row-actions button.delete-button {
+  color: var(--nv-danger);
+}
+
+.delete-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: clamp(1rem, 5vw, 1.5rem);
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+  color: inherit;
+  background: var(--nv-surface);
+  overflow-wrap: anywhere;
+}
+
+.delete-dialog::backdrop {
+  background: var(--nv-backdrop);
+}
+
+.delete-dialog h2 {
+  margin: 0;
+}
+
+.delete-dialog .row-actions {
+  justify-content: flex-end;
+}
+
+.row-actions button.confirm-delete-button {
+  border-color: transparent;
+  background: var(--nv-danger);
+  color: var(--nv-surface);
+}
+
+.row-actions button.confirm-delete-button:hover:enabled {
+  background: var(--nv-danger-hover);
+}
+
+.application-form p {
+  margin: 0.75rem 0 0;
+}
+
+.table-container table {
+  width: 100%;
+  /* The six header widths below total 79rem. */
+  min-width: 79rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table-container th:nth-child(1) {
+  width: 15rem;
+}
+
+.table-container th:nth-child(2) {
+  width: 17rem;
+}
+
+.table-container th:nth-child(3) {
+  width: 10rem;
+}
+
+.table-container th:is(:nth-child(4), :nth-child(5)) {
+  width: 12rem;
+}
+
+.table-container th:nth-child(6) {
+  width: 13rem;
+}
+
+caption {
+  text-align: left;
+  padding: 0.75rem;
+  color: var(--nv-text-muted);
+}
+
+th,
+td {
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid var(--nv-border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  background: var(--nv-surface-tinted);
+}
+
+.application-status {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--nv-control-radius);
+  background: var(--nv-surface-tinted);
+  color: var(--nv-text-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.application-status[data-status="interview"] {
+  background: var(--nv-selection);
+  color: var(--nv-link);
+}
+
+.application-status[data-status="offer"] {
+  background: var(--nv-success-bg);
+  color: var(--nv-success);
+}
+
+.application-status[data-status="rejected"] {
+  background: var(--nv-danger-bg);
+  color: var(--nv-danger);
+}
+
+.brand {
+  color: var(--nv-text);
+  text-decoration: none;
+}
+
+@supports (background-clip: text) {
+  .brand {
+    background: linear-gradient(105deg, var(--nv-primary), var(--nv-accent));
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .brand {
+    background: none;
+    color: LinkText;
+  }
+}
+
+.page-nav .nav-signup,
+.home-actions .home-primary {
+  border-color: var(--nv-primary);
+  background: var(--nv-primary);
+  color: var(--nv-surface);
+}
+
+.page-nav .nav-signup:not([aria-current]):hover,
+.home-actions .home-primary:hover,
+.application-form button[type="submit"]:hover:enabled,
+.table-container button[type="submit"]:hover:enabled {
+  background: var(--nv-primary-hover);
+  color: var(--nv-surface);
+}
+
+.home {
+  max-width: 66rem;
+  margin-inline: auto;
+  padding-block: clamp(1rem, 5vw, 4rem);
+  text-align: center;
+}
+
+.home h1 {
+  margin: 0 auto 0.75rem;
+  font-size: clamp(2.1rem, 6vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.home-tagline {
+  margin: 0 0 1rem;
+  color: var(--nv-link);
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.home-lead {
+  max-width: 42rem;
+  margin: 0 auto;
+  color: var(--nv-text-muted);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}
+
+.home-actions a {
+  padding: 0.65rem 1rem;
+  color: var(--nv-link);
+  background: var(--nv-surface);
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.home-actions a:hover,
+.page-nav .nav-signup:hover {
+  box-shadow: 0 0 0 2px var(--nv-brand-border);
+}
+
+.brand:focus-visible,
+.home-actions a:focus-visible,
+.guest-notice a:focus-visible {
+  outline: 3px solid var(--nv-focus);
+  outline-offset: 3px;
+}
+
+.home-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+  margin-top: clamp(2rem, 6vw, 4rem);
+  text-align: left;
+}
+
+.home-features section,
+.guest-notice {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--nv-surface);
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+}
+
+.home-features h2,
+.home-features p,
+.guest-notice p {
+  margin: 0;
+}
+
+.home-features p,
+.guest-notice p + p {
+  margin-top: 0.5rem;
+}
+
+.guest-notice {
+  background: var(--nv-selection);
+}
+
+.guest-notice a {
+  color: var(--nv-link);
+  font-weight: 700;
+}
+
+.guest-assistant {
+  margin-block: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--nv-selection);
+  border: 1px solid var(--nv-border);
+  border-radius: var(--nv-card-radius);
+}
+
+.guest-assistant-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.guest-assistant-heading h2,
+.guest-assistant-features h3,
+.guest-lock-label {
+  margin: 0;
+}
+
+.guest-lock-label {
+  color: var(--nv-link);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.guest-assistant-features {
+  margin-top: 1rem;
+}
+
+.guest-assistant .home-actions {
+  justify-content: flex-start;
+  margin-bottom: 0;
+}

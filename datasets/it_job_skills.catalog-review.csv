@@ -1,0 +1,423 @@
+Skill,Decision
+.NET,exists_as_term_or_alias
+.NET Development Tools,hold_for_review
+.NET Framework,hold_for_review
+2D Animation,hold_for_review
+3D Animation,hold_for_review
+3D Modeling,hold_for_review
+Access Control,hold_for_review
+Accessibility Testing,hold_for_review
+Account Management,hold_for_review
+Active Directory,hold_for_review
+Actuators,hold_for_review
+ADA Compliance,hold_for_review
+Adobe Creative Suite,add_with_context_required
+Agile Methodologies,hold_for_review
+Agile Testing,hold_for_review
+AI Architecture,hold_for_review
+AI Strategy,hold_for_review
+Alerting,hold_for_review
+Alerting Systems,hold_for_review
+Algorithm Design,hold_for_review
+Algorithms,hold_for_review
+Analytics,hold_for_review
+Android SDK,add_with_context_required
+Android Studio,add_with_context_required
+Angular,exists_as_term_or_alias
+AngularJS,hold_for_review
+Animation,hold_for_review
+Ansible,exists_as_term_or_alias
+Ant,hold_for_review
+Anypoint Platform,add_with_context_required
+Apex,hold_for_review
+API Design,hold_for_review
+API Development,hold_for_review
+AppDynamics,add_with_context_required
+Application Performance Monitoring,hold_for_review
+Application Security,hold_for_review
+ARIA,add_with_context_required
+ARM Templates,add_with_context_required
+Artifact Repository,hold_for_review
+Artifactory,add_with_context_required
+ASP.NET,hold_for_review
+Assistive Technologies,hold_for_review
+Atlassian Suite,add_with_context_required
+Automation,hold_for_review
+Automation Testing,hold_for_review
+AWS,exists_as_term_or_alias
+AWS Lambda,exists_as_term_or_alias
+Azure,exists_as_term_or_alias
+Backup and Recovery,hold_for_review
+Bamboo,hold_for_review
+Big Data Architecture,hold_for_review
+Bitbucket,add_with_context_required
+Blender,hold_for_review
+Blockchain,hold_for_review
+Blueprints,hold_for_review
+BPMN,add_with_context_required
+Branching Strategies,hold_for_review
+Budgeting,hold_for_review
+Build Automation,hold_for_review
+Build Tools,hold_for_review
+Business Analysis,hold_for_review
+C#,exists_as_term_or_alias
+C++,exists_as_term_or_alias
+CAD/CAM,add_with_context_required
+Chef,hold_for_review
+Chef InSpec,add_with_context_required
+CI/CD,exists_as_term_or_alias
+Circuit Design,hold_for_review
+Cisco,hold_for_review
+Cloud Architecture,hold_for_review
+Cloud Computing,hold_for_review
+Cloud Networking,hold_for_review
+Cloud Platforms,hold_for_review
+Cloud Security,hold_for_review
+CloudFormation,add_with_context_required
+CNC Programming,hold_for_review
+Code Coverage,hold_for_review
+Code Quality,hold_for_review
+Code Review,hold_for_review
+Collaboration,hold_for_review
+Communication,hold_for_review
+Communication Protocols,hold_for_review
+Compliance,hold_for_review
+Compliance as Code,hold_for_review
+Computer Vision,exists_as_term_or_alias
+Configuration Management,hold_for_review
+Confluence,hold_for_review
+Consensus Algorithms,hold_for_review
+Consul,hold_for_review
+Container Orchestration,hold_for_review
+Container Security,hold_for_review
+Containerization,hold_for_review
+Content Marketing,hold_for_review
+Content Strategy,hold_for_review
+Continuous Security,hold_for_review
+Control Systems,hold_for_review
+Coverage.py,add_with_context_required
+Cryptocurrency,hold_for_review
+Cryptography,hold_for_review
+CSS,exists_as_term_or_alias
+CSS3,hold_for_review
+Customer Engagement,hold_for_review
+Customer Relationship Management (CRM),hold_for_review
+Cybersecurity,hold_for_review
+Dashboards,hold_for_review
+DAST,add_with_context_required
+Data Analysis,hold_for_review
+Data Cleansing,hold_for_review
+Data Collection,hold_for_review
+Data Governance,hold_for_review
+Data Integration,hold_for_review
+Data Lakes,hold_for_review
+Data Mining,hold_for_review
+Data Modeling,hold_for_review
+Data Pipelines,hold_for_review
+Data Processing,hold_for_review
+Data Science,hold_for_review
+Data Security,hold_for_review
+Data Structures,hold_for_review
+Data Visualization,hold_for_review
+Data Warehousing,hold_for_review
+Data Wrangling,hold_for_review
+Database Design,hold_for_review
+Database Development,hold_for_review
+Database Management,hold_for_review
+Databases,hold_for_review
+Datadog,add_with_context_required
+Debugging,hold_for_review
+Deep Learning,exists_as_term_or_alias
+Dependency Management,hold_for_review
+Deployment Automation,hold_for_review
+Deployment Strategies,hold_for_review
+DevOps,hold_for_review
+DevSecOps,hold_for_review
+Distributed Ledger,hold_for_review
+Django,exists_as_term_or_alias
+Docker,exists_as_term_or_alias
+Documentation,hold_for_review
+EC2,add_with_context_required
+Elasticsearch,exists_as_term_or_alias
+Embedded C,add_with_context_required
+Embedded Systems,hold_for_review
+Encryption,hold_for_review
+Entity Framework,add_with_context_required
+Envoy,hold_for_review
+ER Diagrams,add_with_context_required
+Ethereum,hold_for_review
+ETL,hold_for_review
+Excel,exists_as_term_or_alias
+Express.js,exists_as_term_or_alias
+Falco,hold_for_review
+Figma,hold_for_review
+Firebase,hold_for_review
+Firewalls,hold_for_review
+Firmware Development,hold_for_review
+Flask,exists_as_term_or_alias
+FluentD,add_with_context_required
+Flutter,hold_for_review
+Fortify,hold_for_review
+Framework Development,hold_for_review
+G-Code,add_with_context_required
+Game Design,hold_for_review
+Game Development Principles,hold_for_review
+Game Engines,hold_for_review
+GCP,exists_as_term_or_alias
+Gerrit,hold_for_review
+Git,exists_as_term_or_alias
+GitHub,exists_as_term_or_alias
+GitHub Actions,exists_as_term_or_alias
+GitLab,exists_as_term_or_alias
+GitLab CI,add_with_context_required
+Google Cloud,exists_as_term_or_alias
+Gradle,exists_as_term_or_alias
+Grafana,exists_as_term_or_alias
+Groovy,add_with_context_required
+Hadoop,hold_for_review
+Hardware Design,hold_for_review
+HashiCorp Vault,add_with_context_required
+Hibernate,add_with_context_required
+HTML,exists_as_term_or_alias
+HTML5,hold_for_review
+IAM,hold_for_review
+Identity and Access Management,hold_for_review
+IDS/IPS,add_with_context_required
+Incident Management,hold_for_review
+Incident Response,hold_for_review
+Information Architecture,hold_for_review
+Infrastructure as Code,hold_for_review
+Infrastructure as Code (IaC),hold_for_review
+Innovation,hold_for_review
+Integration,hold_for_review
+Interaction Design,hold_for_review
+iOS,hold_for_review
+iOS SDK,hold_for_review
+Istio,add_with_context_required
+IT Infrastructure,hold_for_review
+ITIL,add_with_context_required
+J2EE,add_with_context_required
+JaCoCO,add_with_context_required
+Java,exists_as_term_or_alias
+JavaScript,exists_as_term_or_alias
+Jenkins,exists_as_term_or_alias
+JFrog CLI,add_with_context_required
+Jira,hold_for_review
+jQuery,exists_as_term_or_alias
+JUnit,add_with_context_required
+Kafka,exists_as_term_or_alias
+Kanban,hold_for_review
+Keras,exists_as_term_or_alias
+Keyword Research,hold_for_review
+Kibana,hold_for_review
+Kotlin,exists_as_term_or_alias
+Kubernetes,exists_as_term_or_alias
+LAN/WAN,add_with_context_required
+Laravel,exists_as_term_or_alias
+Leadership,hold_for_review
+Lightning,hold_for_review
+LINQ,add_with_context_required
+Linux,exists_as_term_or_alias
+Linux Administration,hold_for_review
+Log Management,hold_for_review
+Logstash,hold_for_review
+Machine Learning,exists_as_term_or_alias
+Machining,hold_for_review
+Manufacturing Processes,hold_for_review
+MapReduce,add_with_context_required
+Maven,exists_as_term_or_alias
+Maya,hold_for_review
+Mentoring,hold_for_review
+Metrics,hold_for_review
+Microcontrollers,hold_for_review
+Microprocessors,hold_for_review
+Microservices,hold_for_review
+Mobile Development,hold_for_review
+Model Deployment,hold_for_review
+MongoDB,exists_as_term_or_alias
+Monitoring,hold_for_review
+Monitoring Tools,hold_for_review
+Motion Graphics,hold_for_review
+MuleSoft,hold_for_review
+MVC,hold_for_review
+MySQL,exists_as_term_or_alias
+Nagios,hold_for_review
+Natural Language Processing,exists_as_term_or_alias
+Network Design,hold_for_review
+Network Monitoring,hold_for_review
+Network Security,hold_for_review
+Networking,hold_for_review
+Networking Protocols,hold_for_review
+Networking Technologies,hold_for_review
+New Relic,add_with_context_required
+Nexus,hold_for_review
+Node.js,exists_as_term_or_alias
+Nomad,hold_for_review
+NoSQL,hold_for_review
+Notary,hold_for_review
+Objective-C,exists_as_term_or_alias
+Octopus Deploy,add_with_context_required
+Off-Page Optimization,hold_for_review
+On-Page Optimization,hold_for_review
+OpenShift,add_with_context_required
+OpenStack,add_with_context_required
+Oracle,hold_for_review
+Oracle SQL Developer,add_with_context_required
+OWASP,exists_as_term_or_alias
+Packer,hold_for_review
+PCB Design,add_with_context_required
+Penetration Testing,hold_for_review
+Performance Testing,hold_for_review
+Performance Tuning,hold_for_review
+PHP,exists_as_term_or_alias
+PL/SQL,add_with_context_required
+PostgreSQL,exists_as_term_or_alias
+Power BI,exists_as_term_or_alias
+PowerShell,exists_as_term_or_alias
+Problem Solving,hold_for_review
+Process Improvement,hold_for_review
+Product Knowledge,hold_for_review
+Product Management,hold_for_review
+Programming,hold_for_review
+Project Management,hold_for_review
+Prometheus,exists_as_term_or_alias
+Prototyping,hold_for_review
+Publications,hold_for_review
+Puppet,hold_for_review
+PyTest,exists_as_term_or_alias
+Python,exists_as_term_or_alias
+PyTorch,exists_as_term_or_alias
+Quality Assurance,hold_for_review
+R,exists_as_term_or_alias
+React,exists_as_term_or_alias
+React Native,hold_for_review
+ReactJS,exists_as_term_or_alias
+Redux,exists_as_term_or_alias
+Requirements Gathering,hold_for_review
+Research Methods,hold_for_review
+Responsive Design,hold_for_review
+REST APIs,exists_as_term_or_alias
+RESTful APIs,exists_as_term_or_alias
+Roadmap Planning,hold_for_review
+Robotics,hold_for_review
+ROS,hold_for_review
+Routing,hold_for_review
+RTOS,hold_for_review
+Ruby,exists_as_term_or_alias
+Ruby on Rails,exists_as_term_or_alias
+S3,add_with_context_required
+Salesforce,hold_for_review
+Salesforce Administration,hold_for_review
+Sass,hold_for_review
+SAST,add_with_context_required
+Scala,exists_as_term_or_alias
+Scalability,hold_for_review
+Scientific Writing,hold_for_review
+Scripting,hold_for_review
+Scrum,hold_for_review
+Secrets Management,hold_for_review
+Secure Coding,add_with_context_required
+Security,hold_for_review
+Security Analysis,hold_for_review
+Security Auditing,hold_for_review
+Security Automation,hold_for_review
+Security Groups,hold_for_review
+Security Information and Event Management (SIEM),add_with_context_required
+Selenium,hold_for_review
+Sensors,hold_for_review
+SEO,hold_for_review
+Service Discovery,hold_for_review
+Service Mesh,hold_for_review
+SharePoint,hold_for_review
+SharePoint Framework,add_with_context_required
+Smart Contracts,hold_for_review
+SOA,hold_for_review
+Software Design,hold_for_review
+Software Development,hold_for_review
+Software Development Lifecycle (SDLC),hold_for_review
+Solidity,add_with_context_required
+SonarQube,add_with_context_required
+SOQL,add_with_context_required
+Spark,exists_as_term_or_alias
+Splunk,hold_for_review
+Splunk Enterprise Security,add_with_context_required
+Spring Framework,hold_for_review
+SQL,exists_as_term_or_alias
+SQL Server,exists_as_term_or_alias
+SRE,hold_for_review
+SSIS,add_with_context_required
+SSRS,add_with_context_required
+Stakeholder Management,hold_for_review
+Static Code Analysis,hold_for_review
+Statistical Analysis,hold_for_review
+Statistics,hold_for_review
+Storyboarding,hold_for_review
+Subnets,hold_for_review
+Swift,exists_as_term_or_alias
+Switching,hold_for_review
+Symfony,hold_for_review
+System Administration,hold_for_review
+System Analysis,hold_for_review
+System Design,hold_for_review
+System Monitoring,hold_for_review
+Systems Design,hold_for_review
+T-SQL,add_with_context_required
+Tableau,exists_as_term_or_alias
+TCP/IP,exists_as_term_or_alias
+Team Leadership,hold_for_review
+Team Management,hold_for_review
+TeamCity,add_with_context_required
+Technical Sales,hold_for_review
+Technical Support,hold_for_review
+TensorFlow,exists_as_term_or_alias
+Terraform,exists_as_term_or_alias
+Test Automation,hold_for_review
+Testing,hold_for_review
+Testing Frameworks,hold_for_review
+TestNG,add_with_context_required
+TFS (Team Foundation Server),hold_for_review
+Threat Detection,hold_for_review
+Toolpath Optimization,hold_for_review
+Traffic Management,hold_for_review
+Troubleshooting,hold_for_review
+Trust Management,hold_for_review
+TypeScript,exists_as_term_or_alias
+UDeploy (UrbanCode Deploy),hold_for_review
+UI Design Principles,hold_for_review
+UI/UX,hold_for_review
+UI/UX Basics,hold_for_review
+UI/UX Design,hold_for_review
+UML,add_with_context_required
+Unit Testing,exists_as_term_or_alias
+Unity,hold_for_review
+Unity3D Engine,hold_for_review
+Unreal Engine,add_with_context_required
+Usability Testing,hold_for_review
+User Experience Design Principles,hold_for_review
+User Management,hold_for_review
+User Research,hold_for_review
+User Testing,hold_for_review
+Validation,hold_for_review
+Version Control,hold_for_review
+Virtualization,hold_for_review
+Visual Effects,hold_for_review
+Visualforce,add_with_context_required
+VPC,add_with_context_required
+VPN,exists_as_term_or_alias
+VR Development,hold_for_review
+Vue.js,exists_as_term_or_alias
+Vulnerability Management,hold_for_review
+Vulnerability Scanning,hold_for_review
+WCAG,add_with_context_required
+Web API,hold_for_review
+Web Development Fundamentals,hold_for_review
+Web3,hold_for_review
+WebDriver,hold_for_review
+Windows Server,hold_for_review
+Windows Server Administration,hold_for_review
+Wireframing,hold_for_review
+WordPress,add_with_context_required
+Workflow Configuration,hold_for_review
+XCode,add_with_context_required
+XL Deploy,add_with_context_required
+Zabbix,add_with_context_required

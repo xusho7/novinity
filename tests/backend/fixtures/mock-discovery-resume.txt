@@ -1,0 +1,29 @@
+Alex Morgan
+Fictional candidate | Resume for CareerForge mock testing
+
+PROFESSIONAL SUMMARY
+Entry-level software developer with experience building Python applications, REST APIs, and relational
+database projects. Interested in backend engineering and cloud infrastructure.
+
+TECHNICAL SKILLS
+Python, PostgreSQL, SQL, FastAPI, REST APIs, Git, Linux, basic AWS, HTML, CSS, JavaScript.
+
+PROJECT EXPERIENCE
+
+Job Application Tracker (Personal Project)
+Built a Python application to track job applications. Implemented PostgreSQL storage, CRUD operations,
+and a FastAPI backend. Tested API endpoints and validated user input.
+
+City Taxi Data Analyzer (Academic Project)
+Used Python and PostgreSQL to query and summarize taxi-zone data. Practiced SQL joins, indexing
+concepts, database backup and restore, and Linux server administration.
+
+EDUCATION
+B.S. in Digital Technology (fictional university), expected 2027.
+
+EXPERIENCE
+Student software development projects and collaborative coursework. No claimed full-time professional
+engineering experience.
+
+
+Synthetic test data only. Not a real person or employment record.

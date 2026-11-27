@@ -1,0 +1,48 @@
+.env
+.env.*
+!.env.example
+.venv/
+
+# Private local credentials and keys
+.pgpass
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Private documents and browser captures
+/.local-private/
+*.pdf
+!/tests/backend/fixtures/novinity-fictional-junior-software-engineer.pdf
+*.docx
+*.har
+*.har.gz
+
+# Local application records and database recovery files
+/applications.json
+/applications_backup.json
+/.local-backups/
+*.dump
+*.pgdump
+*.dump.sql
+*.backup.sql
+/*_dump.sql
+/*_backup.sql
+*.sql.gz
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-wal
+*.db-shm
+
+# Local service logs can contain diagnostic data
+*.log
+
+.DS_Store
+.pytest_cache/
+__pycache__/
