@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and verify the Linux AMD64 backend
+        run: docker build --platform linux/amd64 --tag novinity-ci:backend .
+      - name: Run backend tests without network access
+        run: |
+          docker run --rm --platform linux/amd64 --network none -e NOVINITY_CONTAINER=false \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/workspace,readonly" \
+            --workdir /workspace novinity-ci:backend \
+            python -B -m unittest discover -s tests/backend
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: node --test tests/unit/*.test.js
+      - name: Mocked browser checks on desktop, tablet, and mobile
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          for variant in mock normal-enabled normal-disabled discovery-only demo demo-nvidia; do
+            node testing/browser-regression.mjs "$variant"
+          done
+      - name: Production build with a fictional API origin
+        env:
+          VITE_NOVINITY_API_BASE_URL: https://backend.example
+        run: |
+          npm run build
+          cmp public/staticwebapp.config.json dist/staticwebapp.config.json
+          grep -Fl 'https://backend.example' dist/assets/*.js
+
+  infrastructure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile Bicep locally with the verified compiler
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' \
+            https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-linux-x64 \
+            --output "$RUNNER_TEMP/bicep"
+          printf '%s  %s\n' \
+            0ab9de90c2493f206f8281bae74f9ee2d5ed3605548dab1adf41fef185e1f7c5 \
+            "$RUNNER_TEMP/bicep" | sha256sum --check
+          chmod 700 "$RUNNER_TEMP/bicep"
+          "$RUNNER_TEMP/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/novinity-arm.json"

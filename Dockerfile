@@ -26,8 +26,12 @@ WORKDIR /app
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --from=model /opt/gliner-cache /opt/gliner-cache
 COPY --chmod=u=rwX,go=rX backend/ /app/backend/
+RUN install -d -m 0755 /etc/novinity/certs
+COPY --chmod=0444 docker/certs/supabase-ca.pem /etc/novinity/certs/supabase-ca.pem
+RUN echo '700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7  /etc/novinity/certs/supabase-ca.pem' | sha256sum -c -
 USER 10001:10001
 # Fail the build if Linux wheels, the app, or the offline model cannot load.
+RUN --network=none python -B -c 'import ssl; ssl.create_default_context(cafile="/etc/novinity/certs/supabase-ca.pem")'
 RUN --network=none python -B -c 'from backend.api.app import app; from backend.resume.gliner_privacy import detect; from backend.resume.resume_privacy import get_analyzer; assert app and get_analyzer(); detect("Fictional candidate Taylor Example wrote a Python program.")'
 EXPOSE 8000
 CMD ["python", "-B", "-m", "uvicorn", "backend.api.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

@@ -55,3 +55,35 @@ NOVINITY_TEST_PG_BIN=/path/to/postgresql/bin \
 The test starts a temporary cluster with TCP disabled and a private Unix
 socket. It uses no configured database credentials and stops the cluster
 when the test finishes.
+
+## Hosted Supabase bootstrap
+
+The commands above are for the original local schema. For a fresh Supabase
+database, use the checksum-tracked runner after explicit approval:
+
+```sh
+.venv/bin/python -B migrations/apply.py --apply \
+  --host '<Session pooler hostname>' --user '<project-qualified migration user>' \
+  --ca docker/certs/supabase-ca.pem
+```
+
+Enter the migration and new runtime passwords at the hidden prompts. Use
+different passwords. Automation can provide them from the protected
+`NOVINITY_MIGRATION_PASSWORD` and `NOVINITY_RUNTIME_PASSWORD` environment
+variables. Use migration credentials only for this bootstrap. FastAPI
+uses `novinity_app.<project-ref>` and the runtime password, not the migration
+role. A repeat run does not rotate the runtime password.
+
+The runner wraps all pending migrations and history updates in one transaction,
+uses an advisory lock, and refuses unknown or changed history or an existing
+untracked schema. Migration 004 grants only application CRUD and terminology
+read access to the runtime role. It enables RLS on both tables, removes Data
+API role grants and fails if those roles retain effective access. The backend
+continues to enforce ownership by authenticated user ID. It does not change
+Supabase Auth tables or users.
+
+Before enabling traffic, check the deployed pooler login for the runtime role
+and probe the Supabase Data API with no key, a publishable key, and a normal
+signed-in test account. Use read-only zero-row requests. An eligible API role
+should be denied even when tables exist. A 404 before migration alone is
+insufficient. Verify the project-level API schema settings separately.

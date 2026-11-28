@@ -6,6 +6,8 @@
 !docker/requirements-linux-amd64.lock
 !docker/gliner-model.json
 !docker/stage_model.py
+!docker/certs/
+!docker/certs/supabase-ca.pem
 !backend/
 !backend/**/
 !backend/**/*.py

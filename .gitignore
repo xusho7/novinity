@@ -7,6 +7,8 @@
 .pgpass
 .netrc
 *.pem
+# Verified public certificate pinned in the Dockerfile.
+!/docker/certs/supabase-ca.pem
 *.key
 *.p12
 *.pfx
