@@ -1,0 +1,146 @@
+name: Azure release
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Publish an image only, or publish and deploy after bootstrap
+        type: choice
+        options: [publish, deploy]
+        default: publish
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: novinity-production-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      (inputs.mode == 'publish' || vars.NOVINITY_RELEASE_ENABLED == 'true')) ||
+      (github.event_name == 'workflow_run' && vars.NOVINITY_RELEASE_ENABLED == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    env:
+      RELEASE_SHA: "${{ github.event.workflow_run.head_sha || github.sha }}"
+      PUBLISH_ONLY: "${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'publish' }}"
+      ACR_NAME: acrnovinity
+      REGISTRY: acrnovinity-cpfaa3hxftaeajf6.azurecr.io
+      RESOURCE_GROUP: rg-novinity-prod
+      APP_NAME: novinity-backend
+    steps:
+      - name: Require current main and successful push CI
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_SHA"
+          result=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --commit "$RELEASE_SHA" --event push --limit 1 --json conclusion \
+            --jq '.[0].conclusion // empty')
+          test "$result" = success
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: "${{ env.RELEASE_SHA }}"
+          persist-credentials: false
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
+        with:
+          client-id: "${{ vars.AZURE_CLIENT_ID }}"
+          tenant-id: "${{ vars.AZURE_TENANT_ID }}"
+          subscription-id: "${{ vars.AZURE_SUBSCRIPTION_ID }}"
+      - name: Publish or reuse the full-SHA AMD64 image
+        id: image
+        run: |
+          set -euo pipefail
+          repository="$REGISTRY/novinity-backend"
+          az acr login --name "$ACR_NAME" --output none
+          exists=$(az acr repository show-tags --name "$ACR_NAME" --repository novinity-backend \
+            --query "contains(@, '$RELEASE_SHA')" --output tsv)
+          if [[ "$exists" == false ]]; then
+            docker build --platform linux/amd64 --tag "$repository:$RELEASE_SHA" .
+            docker push "$repository:$RELEASE_SHA"
+          else
+            test "$exists" = true
+          fi
+          digest=$(az acr manifest show-metadata --registry "$ACR_NAME" \
+            --name "novinity-backend:$RELEASE_SHA" --query digest --output tsv)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf 'reference=%s@%s\n' "$repository" "$digest" >> "$GITHUB_OUTPUT"
+          printf 'Image digest: %s\n' "$digest"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: env.PUBLISH_ONLY != 'true'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build frontend with production routing
+        if: env.PUBLISH_ONLY != 'true'
+        working-directory: frontend
+        env:
+          VITE_NOVINITY_API_BASE_URL: "${{ vars.NOVINITY_API_ORIGIN }}"
+          VITE_SUPABASE_URL: "${{ vars.NOVINITY_SUPABASE_URL }}"
+          VITE_SUPABASE_PUBLISHABLE_KEY: "${{ vars.NOVINITY_SUPABASE_PUBLISHABLE_KEY }}"
+        run: |
+          set -euo pipefail
+          [[ "$VITE_NOVINITY_API_BASE_URL" == https://* ]]
+          [[ "$VITE_SUPABASE_URL" == https://* ]]
+          [[ "$VITE_SUPABASE_PUBLISHABLE_KEY" == sb_publishable_* ]]
+          npm ci --no-audit --no-fund
+          npm run build
+          cmp public/staticwebapp.config.json dist/staticwebapp.config.json
+      - name: Deploy backend by digest and check health
+        if: env.PUBLISH_ONLY != 'true'
+        env:
+          IMAGE: "${{ steps.image.outputs.reference }}"
+          API_ORIGIN: "${{ vars.NOVINITY_API_ORIGIN }}"
+        run: |
+          set -euo pipefail
+          previous=$(az containerapp show --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" \
+            --query "properties.template.containers[?name=='backend'].image | [0]" --output tsv)
+          [[ "$previous" == "$REGISTRY"/novinity-backend@sha256:* ]]
+          az containerapp update --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" \
+            --image "$IMAGE" --only-show-errors --output none
+          for attempt in {1..30}; do
+            if body=$(curl --fail --silent --max-time 10 "$API_ORIGIN/hello") &&
+              jq -e '.message == "Hello from Novinity!"' <<< "$body" >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          az containerapp update --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" \
+            --image "$previous" --only-show-errors --output none
+          exit 1
+      - name: Deploy the verified frontend artifact
+        if: env.PUBLISH_ONLY != 'true'
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1
+        with:
+          action: upload
+          azure_static_web_apps_api_token: "${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}"
+          app_location: frontend/dist
+          skip_app_build: true
+          skip_api_build: true
+      - name: Verify frontend routing
+        if: env.PUBLISH_ONLY != 'true'
+        env:
+          FRONTEND_ORIGIN: "${{ vars.NOVINITY_FRONTEND_ORIGIN }}"
+        run: |
+          set -euo pipefail
+          for path in / /auth/callback /reset-password; do
+            curl --fail --silent --show-error --retry 5 --max-time 15 "$FRONTEND_ORIGIN$path" > /dev/null
+          done
