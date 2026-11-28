@@ -10,8 +10,10 @@ from time import time
 import unittest
 from unittest.mock import patch
 
+import psycopg
+
 from backend.jobs.job_discovery import DiscoveryError, PublicPostingCache
-from backend.jobs.theirstack_credits import CreditLedger, RESERVATION_SECONDS
+from backend.jobs.theirstack_credits import CreditLedger, PostgresCreditLedger, RESERVATION_SECONDS
 
 
 class TheirStackCreditTests(unittest.TestCase):
@@ -90,4 +92,30 @@ class TheirStackCreditTests(unittest.TestCase):
                 pass
             with self.assertRaisesRegex(DiscoveryError, "credit ledger is unavailable"):
                 PublicPostingCache().search("JP", 1850147, ["software engineer"])
+            provider.assert_not_called()
+
+
+class CloudTheirStackCreditTests(unittest.TestCase):
+    def test_container_caps_search_and_location_calls_even_if_bypass_is_requested(self):
+        with patch.dict(os.environ, {"NOVINITY_CONTAINER": "true"}, clear=True), \
+             patch.object(PostgresCreditLedger, "reserve", side_effect=[False, False]) as reserve, \
+             patch("backend.jobs.job_discovery.attempt_request") as provider:
+            cache = PublicPostingCache()
+            with self.assertRaisesRegex(DiscoveryError, "credit budget"):
+                cache.search("JP", 1850147, ["software engineer"], enforce_credit_budget=False)
+            with self.assertRaisesRegex(DiscoveryError, "location lookup limit"):
+                cache.locations("JP", "Tokyo")
+            self.assertEqual([call.kwargs for call in reserve.call_args_list], [{}, {"kind": "location"}])
+            self.assertEqual(reserve.call_args_list[1].args, (1, 24))
+            provider.assert_not_called()
+
+    def test_container_blocks_paid_calls_when_postgres_ledger_is_unavailable(self):
+        with patch.dict(os.environ, {"NOVINITY_CONTAINER": "true"}, clear=True), \
+             patch("backend.jobs.theirstack_credits.connect_db", side_effect=psycopg.OperationalError), \
+             patch("backend.jobs.job_discovery.attempt_request") as provider:
+            cache = PublicPostingCache()
+            with self.assertRaisesRegex(DiscoveryError, "credit ledger is unavailable"):
+                cache.search("JP", 1850147, ["software engineer"])
+            with self.assertRaisesRegex(DiscoveryError, "location lookup ledger is unavailable"):
+                cache.locations("JP", "Tokyo")
             provider.assert_not_called()

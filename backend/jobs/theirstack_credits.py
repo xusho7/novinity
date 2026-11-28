@@ -1,4 +1,4 @@
-"""Persistent, single-host reservations for TheirStack job searches."""
+"""Durable reservations for TheirStack requests."""
 
 import argparse
 from contextlib import closing
@@ -9,8 +9,20 @@ import sqlite3
 from time import time
 from uuid import uuid4
 
+from backend.db.database import connect_db
+
 
 RESERVATION_SECONDS = 24 * 60 * 60
+
+
+class PostgresCreditLedger:
+    def reserve(self, credits, budget, *, kind="search"):
+        with connect_db(connect_timeout=3) as connection:
+            connection.execute("SET LOCAL statement_timeout = '5s'")
+            return connection.execute(
+                "SELECT novinity_admin.reserve_theirstack(%s, %s, %s)",
+                (kind, credits, budget),
+            ).fetchone()[0]
 
 
 class CreditLedger:

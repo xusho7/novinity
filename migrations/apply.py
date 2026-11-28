@@ -18,6 +18,7 @@ MIGRATIONS = (
     "002_add_technical_terms.sql",
     "003_seed_huggingface_technical_terms.sql",
     "004_restrict_novinity_data_access.sql",
+    "005_add_provider_reservations.sql",
 )
 ROLE = "novinity_app"
 

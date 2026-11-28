@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import os
 from pathlib import Path
@@ -14,7 +15,7 @@ SOCKET = os.environ.get("NOVINITY_TEST_MIGRATION_SOCKET")
 
 class BootstrapFilesTests(unittest.TestCase):
     def test_history_hashes_the_original_migration_files(self):
-        self.assertEqual(len(MIGRATIONS), 5)
+        self.assertEqual(len(MIGRATIONS), 6)
         for name in MIGRATIONS:
             digest, contents = migration_contents(name)
             self.assertEqual(digest, hashlib.sha256((ROOT / "migrations" / name).read_bytes()).hexdigest())
@@ -59,6 +60,29 @@ class BootstrapPostgreSQLTests(unittest.TestCase):
             with self.assertRaises(psycopg.errors.InsufficientPrivilege), db.transaction():
                 db.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(ROLE)))
                 db.execute("DELETE FROM public.technical_terms")
+            self.verify_provider_reservations(db)
             db.execute("UPDATE novinity_admin.schema_migrations SET sha256 = 'fixture-tampered'")
             with self.assertRaisesRegex(ValueError, "Migration history"):
                 apply_migrations(db, None)
+
+    def verify_provider_reservations(self, db):
+        def reserve_search(_):
+            with psycopg.connect(host=SOCKET, dbname="novinity_migration_test", user="postgres") as client:
+                client.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(ROLE)))
+                return client.execute("SELECT novinity_admin.reserve_theirstack('search', 3, 9)").fetchone()[0]
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            self.assertEqual(sum(pool.map(reserve_search, range(6))), 3)
+        self.assertFalse(reserve_search(None))
+        with db.transaction():
+            db.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(ROLE)))
+            self.assertTrue(db.execute("SELECT novinity_admin.reserve_theirstack('location', 1, 24)").fetchone()[0])
+        for role in ("anon", "authenticated", "service_role"):
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege), db.transaction():
+                db.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(role)))
+                db.execute("SELECT novinity_admin.reserve_theirstack('search', 1, 200)")
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege), db.transaction():
+            db.execute(sql.SQL("SET LOCAL ROLE {}").format(sql.Identifier(ROLE)))
+            db.execute("DELETE FROM novinity_admin.theirstack_reservations")
+        db.execute("UPDATE novinity_admin.theirstack_reservations SET expires_at = now() - interval '1 second'")
+        self.assertTrue(reserve_search(None))

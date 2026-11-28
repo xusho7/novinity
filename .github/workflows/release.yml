@@ -97,6 +97,8 @@ jobs:
           VITE_SUPABASE_URL: "${{ vars.NOVINITY_SUPABASE_URL }}"
           VITE_SUPABASE_PUBLISHABLE_KEY: "${{ vars.NOVINITY_SUPABASE_PUBLISHABLE_KEY }}"
           VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS: "${{ vars.VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS == 'true' && 'true' || 'false' }}"
+          VITE_NOVINITY_LIVE_JOB_DISCOVERY: "${{ vars.VITE_NOVINITY_LIVE_JOB_DISCOVERY == 'true' && 'true' || 'false' }}"
+          VITE_NOVINITY_LIVE_JOB_ROADMAP: "${{ vars.VITE_NOVINITY_LIVE_JOB_ROADMAP == 'true' && 'true' || 'false' }}"
         run: |
           set -euo pipefail
           [[ "$VITE_NOVINITY_API_BASE_URL" == https://* ]]

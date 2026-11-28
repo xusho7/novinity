@@ -116,3 +116,53 @@ expected creates are the Consumption environment, backend app, and Free
 static site, with existing ACR and identity references. Stop if Azure reports
 an unexpected update, deletion, replacement, or non-Free frontend tier.
 What-If does not test database credentials or application connectivity.
+
+
+### Enable automatic job discovery and AI roadmaps after approval
+
+The normal matching interface uses local matching against real TheirStack
+postings. It needs discovery enabled in both the frontend and backend. AI
+roadmaps have a separate opt-in and require explicit approval of the previewed
+job and skill data. Leave the legacy NVIDIA matching flag off because the
+normal frontend has no entry point for those endpoints.
+
+1. With both features still disabled, apply migration 005 using the existing
+   [Supabase migration runner](../migrations/README.md#hosted-supabase-bootstrap).
+   Existing migrations are checksum-verified and skipped. The runtime role
+   can reserve calls but cannot read or reset the ledger. If another
+   environment shares the TheirStack quota, resolve outstanding reservations
+   or isolate the provider budget before enabling searches here.
+2. Push the reviewed changes to main and wait for CI and the existing Azure
+   release to succeed while discovery and roadmaps remain disabled. The new
+   container requires PostgreSQL reservations for searches and catalog
+   lookups. If it cannot reserve budget, it makes no provider request.
+3. Add the TheirStack key to Azure Container Apps as the secret
+   `theirstack-api-key` without logging it. Keep the existing NVIDIA
+   secret reference. Enable the backend and set the approved budget. This
+   example uses the existing 12-credit default and a three-result request cap:
+
+   ```sh
+   az containerapp update -g rg-novinity-prod -n novinity-backend \
+     --set-env-vars THEIRSTACK_API_KEY=secretref:theirstack-api-key \
+       NOVINITY_JOB_DISCOVERY_LIVE=true NOVINITY_JOB_ROADMAP_LIVE=true \
+       NOVINITY_DISCOVERY_DAILY_CREDITS=12 NOVINITY_DISCOVERY_CANDIDATES=3 \
+     --output none
+   ```
+
+   Do not reapply the initial Bicep template for activation. It defines
+   initial disabled flags. The release workflow updates the backend image.
+4. Set the GitHub production build flags and rebuild the frontend:
+
+   ```sh
+   gh variable set VITE_NOVINITY_LIVE_JOB_DISCOVERY --repo xusho7/novinity --env production --body true
+   gh variable set VITE_NOVINITY_LIVE_JOB_ROADMAP --repo xusho7/novinity --env production --body true
+   gh workflow run release.yml --repo xusho7/novinity --ref main -f mode=deploy
+   ```
+
+5. After verifying health and authorization, use a fictional resume with a
+   provider account that has confirmed available quota. Opening the screen
+   can query the location catalog. Explicitly confirm the job search, verify
+   real postings and local matching, then select a roadmap and approve its
+   NVIDIA preview. Verify no automatic retry and that ledger reservations
+   persist across a restart. Review and roadmap sessions can still reset
+   when their process is replaced.

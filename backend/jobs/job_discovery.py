@@ -13,11 +13,12 @@ from threading import Lock
 from time import monotonic
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+import psycopg
 import requests
 
 from backend.config import setting
 from backend.jobs.job_skill_match import KeywordCoverage
-from backend.jobs.theirstack_credits import CreditLedger, RESERVATION_SECONDS
+from backend.jobs.theirstack_credits import CreditLedger, PostgresCreditLedger, RESERVATION_SECONDS
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -354,7 +355,11 @@ class PublicPostingCache:
         ledger_path = setting("DISCOVERY_CREDIT_LEDGER")
         if ledger_path is not None and not ledger_path.strip():
             raise DiscoveryError("NOVINITY_DISCOVERY_CREDIT_LEDGER must not be empty.", "local_budget")
-        self.credit_ledger = CreditLedger(ledger_path) if ledger_path is not None else None
+        self.container_budget = os.environ.get("NOVINITY_CONTAINER") == "true"
+        if self.container_budget:
+            self.credit_ledger = PostgresCreditLedger()
+        else:
+            self.credit_ledger = CreditLedger(ledger_path) if ledger_path is not None else None
         self.lock = Lock()
         self.entries = OrderedDict()
         self.reserved = deque()
@@ -396,6 +401,9 @@ class PublicPostingCache:
         query = (country, name.casefold(), offset)
 
         def fetch():
+            if self.container_budget:
+                self._reserve_location()
+                return lookup_locations(country, name, offset)
             with self.lock:
                 now = self.clock()
                 while self.location_attempts and self.location_attempts[0] <= now - 86400:
@@ -408,11 +416,19 @@ class PublicPostingCache:
         result, _ = self._cached(self.location_entries, self.pending_locations, query, fetch)
         return result
 
+    def _reserve_location(self):
+        try:
+            reserved = self.credit_ledger.reserve(1, 24, kind="location")
+        except (psycopg.Error, KeyError):
+            raise DiscoveryError("The local location lookup ledger is unavailable.") from None
+        if not reserved:
+            raise DiscoveryError("The local location lookup limit has been reached.")
+
     def _reserve_search(self, limit, budget):
         if self.credit_ledger is not None:
             try:
                 reserved = self.credit_ledger.reserve(limit, budget)
-            except sqlite3.Error:
+            except (sqlite3.Error, psycopg.Error, KeyError):
                 raise DiscoveryError("The local job-search credit ledger is unavailable.") from None
         else:
             with self.lock:
@@ -435,7 +451,7 @@ class PublicPostingCache:
 
         def fetch():
             # Keep the full reservation even if the provider times out or rejects the request.
-            if enforce_credit_budget:
+            if self.container_budget or enforce_credit_budget:
                 self._reserve_search(limit, budget)
             data = attempt_request("POST", "/v1/jobs/search", json={
                 "job_country_code_or": [country], "job_location_or": [{"id": location}],
