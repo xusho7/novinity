@@ -7,6 +7,7 @@ param registryName string = 'acrnovinity'
 param environmentName string = 'novinity-workload-env'
 param backendName string = 'novinity-backend'
 param frontendName string = 'novinity-frontend'
+param reuseExistingFrontend bool = false
 @description('Existing user-assigned managed identity with registry pull permission.')
 param pullIdentityName string
 
@@ -41,10 +42,10 @@ resource pullIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-
 resource environment 'Microsoft.App/managedEnvironments@2026-01-01' = {
   name: environmentName
   location: backendLocation
-  kind: 'WorkloadProfiles'
   properties: {
     appLogsConfiguration: {
-      destination: 'none'
+      // Azure CLI serializes --logs-destination none as null.
+      destination: null
     }
     workloadProfiles: [
       {
@@ -60,6 +61,7 @@ module frontend 'modules/static-web-app.bicep' = {
   params: {
     name: frontendName
     location: frontendLocation
+    reuseExisting: reuseExistingFrontend
   }
 }
 
