@@ -1,0 +1,11 @@
+# Start with an empty context and allow only backend packaging inputs.
+**
+!Dockerfile
+!.dockerignore
+!docker/
+!docker/requirements-linux-amd64.lock
+!docker/gliner-model.json
+!docker/stage_model.py
+!backend/
+!backend/**/
+!backend/**/*.py

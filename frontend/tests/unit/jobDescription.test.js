@@ -48,3 +48,27 @@ test('handles invalid saved data and reports blocked writes to the caller', () =
   assert.equal(readJobDescription({ getItem: blocked }), null)
   assert.throws(() => saveJobDescription(listing, { setItem: blocked }), /unavailable/)
 })
+
+test('migrates legacy drafts and never replaces a newer saved draft', () => {
+  const oldKey = 'careerforge.job-description'
+  const key = 'novinity.job-description'
+  const oldContent = JSON.stringify(listing)
+  const newer = { ...listing, description: 'Updated draft.' }
+  const items = new Map([[oldKey, oldContent]])
+  const storage = {
+    getItem: (k) => items.get(k) ?? null,
+    setItem: (k, value) => items.set(k, value),
+    removeItem: (k) => items.delete(k),
+  }
+  assert.deepEqual(readJobDescription(storage), listing)
+  assert.equal(items.get(key), oldContent)
+  assert.equal(items.has(oldKey), false)
+  items.set(oldKey, oldContent)
+  saveJobDescription(newer, storage)
+  assert.deepEqual(readJobDescription(storage), newer)
+  items.delete(key)
+  assert.deepEqual(readJobDescription({
+    ...storage, setItem() { throw new Error('Storage full') },
+  }), listing)
+  assert.equal(items.get(oldKey), oldContent)
+})

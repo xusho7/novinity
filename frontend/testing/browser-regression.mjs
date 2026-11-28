@@ -10,16 +10,16 @@ const variant = process.argv[2] ?? 'mock'
 if (!['mock', 'normal-enabled', 'normal-disabled', 'discovery-only', 'demo', 'demo-nvidia'].includes(variant)) {
   throw new Error('Choose mock, normal-enabled, normal-disabled, discovery-only, demo, or demo-nvidia.')
 }
-const profile = await mkdtemp(join(tmpdir(), 'careerforge-browser-'))
+const profile = await mkdtemp(join(tmpdir(), 'novinity-browser-'))
 if (variant !== 'mock') {
   for (const flag of ['DISCOVERY', 'MATCHING', 'ROADMAP']) {
-    process.env[`VITE_CAREERFORGE_LIVE_JOB_${flag}`] = String(
+    process.env[`VITE_NOVINITY_LIVE_JOB_${flag}`] = String(
       variant === 'normal-enabled' || (variant === 'discovery-only' && flag === 'DISCOVERY') ||
       (variant === 'demo-nvidia' && flag === 'ROADMAP'),
     )
   }
-  process.env.VITE_CAREERFORGE_LIVE_AI = String(variant === 'normal-enabled')
-  process.env.VITE_CAREERFORGE_DEV_DEMO_NVIDIA_ROADMAP = String(variant === 'demo-nvidia')
+  process.env.VITE_NOVINITY_LIVE_AI = String(variant === 'normal-enabled')
+  process.env.VITE_NOVINITY_DEV_DEMO_NVIDIA_ROADMAP = String(variant === 'demo-nvidia')
   delete process.env.VITE_SUPABASE_URL
   delete process.env.VITE_SUPABASE_PUBLISHABLE_KEY
 }
@@ -28,7 +28,7 @@ const server = await createServer({
   ...(variant !== 'mock' && { envDir: profile }),
   server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false, watch: null },
   plugins: [{
-    name: 'careerforge-browser-regression',
+    name: 'novinity-browser-regression',
     configureServer(vite) {
       vite.middlewares.use('/__browser_regression', async (_request, response, next) => {
         response.setHeader('Content-Type', 'text/html')

@@ -1,4 +1,7 @@
-const storageKey = 'careerforge.job-description'
+import { readMigratedStorage } from './browserStorage.js'
+
+const storageKey = 'novinity.job-description'
+const legacyStorageKey = 'careerforge.job-description'
 
 export const jobDescriptionFields = [
   { name: 'company', label: 'Company', error: 'Enter a company name.' },
@@ -18,7 +21,7 @@ export function validateJobDescription(values) {
 
 export function readJobDescription(storage) {
   try {
-    const stored = JSON.parse((storage ?? globalThis.localStorage).getItem(storageKey))
+    const stored = JSON.parse(readMigratedStorage(storage ?? globalThis.localStorage, storageKey, legacyStorageKey))
     const { job, errors } = validateJobDescription(stored)
     return Object.keys(errors).length ? null : job
   } catch {

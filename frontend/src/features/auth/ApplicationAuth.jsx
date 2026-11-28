@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { recoveryCallback, supabase, takeRecoveryEvent } from './supabaseClient.js'
 import { googleOAuthOptions, googleRetryMessage } from './googleOAuth.js'
 
-const recoveryMarker = 'careerforge-password-recovery'
+import { apiUrl } from '../../services/apiUrl.js'
+import { readMigratedStorage } from '../../services/browserStorage.js'
+
+const recoveryMarker = 'novinity-password-recovery'
+const legacyRecoveryMarker = 'careerforge-password-recovery'
 const passwordMinimum = 'Password must contain at least 12 characters.'
 
 export function useApplicationSession(auth = supabase?.auth) {
@@ -10,7 +14,7 @@ export function useApplicationSession(auth = supabase?.auth) {
   const [account, setAccount] = useState(null)
   const [recovery, setRecovery] = useState(() =>
     window.location.pathname === '/reset-password' || recoveryCallback ||
-    localStorage.getItem(recoveryMarker) ? (auth ? 'checking' : 'invalid') : null,
+    readMigratedStorage(localStorage, recoveryMarker, legacyRecoveryMarker) ? (auth ? 'checking' : 'invalid') : null,
   )
   const [resetComplete, setResetComplete] = useState(null)
 
@@ -54,7 +58,7 @@ export function useApplicationSession(auth = supabase?.auth) {
             request(path, options = {}) {
               const headers = new Headers(options.headers)
               headers.set('Authorization', `Bearer ${next.accessToken}`)
-              return fetch(path, {
+              return fetch(apiUrl(path, import.meta.env.VITE_NOVINITY_API_BASE_URL), {
                 ...options, headers, redirect: 'error',
                 signal: options.signal
                   ? AbortSignal.any([controller.signal, options.signal])
@@ -82,6 +86,7 @@ export function useApplicationSession(auth = supabase?.auth) {
     const error = result?.error
     if (error) throw error
     localStorage.removeItem(recoveryMarker)
+    localStorage.removeItem(legacyRecoveryMarker)
     window.history.replaceState(window.history.state, '', '/#/applications')
     setRecovery(null)
     setResetComplete(completed ? 'complete' : 'request')

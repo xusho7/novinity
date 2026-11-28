@@ -210,7 +210,7 @@ class CrudTests(unittest.TestCase):
         self.assertEqual(parameters[0], value)
 
     def test_get_and_hello_keep_existing_behavior(self):
-        self.assertEqual(request("GET", "/hello"), (200, {"message": "Hello from CareerForge!"}))
+        self.assertEqual(request("GET", "/hello"), (200, {"message": "Hello from Novinity!"}))
         self.connection.cursor_mock.fetchall.return_value = [self.record]
         status, body = request("GET", "/applications")
         self.assertEqual(status, 200)

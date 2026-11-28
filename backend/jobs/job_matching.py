@@ -299,7 +299,7 @@ def assess_approved_job(resume: str, job: dict[str, str], api_key: str) -> JobMa
     uncertainty = result.uncertainty
     if source is None:
         uncertainty = uncertainty or (
-            "CareerForge could not verify the complete list of mandatory requirements. "
+            "Novinity could not verify the complete list of mandatory requirements. "
             "Put each required qualification on its own line under a Required heading "
             "and list preferred qualifications separately."
         )

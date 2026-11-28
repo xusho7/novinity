@@ -1,6 +1,7 @@
 """Verify Supabase user access tokens for the Applications API."""
 
 from functools import lru_cache
+import logging
 import os
 import re
 from typing import Annotated
@@ -11,6 +12,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import jwt
 
 
+logger = logging.getLogger("uvicorn.error")
 bearer = HTTPBearer(auto_error=False)
 ASYMMETRIC_ALGORITHMS = {"ES256", "RS256"}
 
@@ -54,5 +56,8 @@ def require_application_user(
                 or type(claims["exp"]) is not int):
             raise unauthorized
         return UUID(claims["sub"])
+    except jwt.PyJWKClientConnectionError:
+        logger.warning("Supabase signing keys could not be fetched.")
+        raise unauthorized from None
     except (jwt.PyJWTError, ValueError, TypeError, OverflowError):
         raise unauthorized from None

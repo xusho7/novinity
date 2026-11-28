@@ -1,5 +1,5 @@
 Alex Morgan
-Fictional candidate | Resume for CareerForge mock testing
+Fictional candidate | Resume for Novinity mock testing
 
 PROFESSIONAL SUMMARY
 Entry-level software developer with experience building Python applications, REST APIs, and relational

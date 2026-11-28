@@ -216,7 +216,29 @@ class ApplicationAuthTests(unittest.TestCase):
                 self.assert_unauthorized(self.client.get("/applications", headers={"Authorization": f"Bearer {token}"}))
         self.jwks.assert_not_called()
 
-    def test_unavailable_signing_keys_fail_closed(self):
+    def test_unavailable_signing_keys_fail_closed_without_logging_exception_details(self):
         token = self.token()
-        self.jwks.side_effect = jwt.PyJWKClientConnectionError("fictional error")
-        self.assert_unauthorized(self.client.get("/applications", headers={"Authorization": f"Bearer {token}"}))
+        self.jwks.side_effect = jwt.PyJWKClientConnectionError("fictional credential in exception")
+        with self.assertLogs("uvicorn.error", level="WARNING") as logs:
+            self.assert_unauthorized(self.client.get("/applications", headers={"Authorization": f"Bearer {token}"}))
+        self.assertEqual(logs.output, ["WARNING:uvicorn.error:Supabase signing keys could not be fetched."])
+
+    def test_rejected_claims_do_not_log_token_details(self):
+        for claims in (
+            {"iss": "private-fictional-issuer"},
+            {"aud": "private-fictional-audience"},
+            {"sub": None},
+            {"sub": "private-fictional-user"},
+            {"role": "private-fictional-role"},
+            {"is_anonymous": True},
+            {"exp": None},
+            {"exp": str(int(time()) + 60)},
+            {"iat": "private-fictional-time"},
+            {"nbf": int(time()) + 60},
+            {"jti": 123},
+        ):
+            with self.subTest(fields=tuple(claims)), self.assertNoLogs("uvicorn.error", level="DEBUG"):
+                token = self.token(**claims)
+                self.assert_unauthorized(self.client.get(
+                    "/applications", headers={"Authorization": f"Bearer {token}"},
+                ))

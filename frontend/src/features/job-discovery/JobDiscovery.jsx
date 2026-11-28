@@ -1,3 +1,4 @@
+import { frontendSetting } from '../../services/novinityConfig.js'
 import AIWorkflowBack from '../../components/AIWorkflowBack.jsx'
 import { useEffect, useRef, useState } from 'react'
 import CityRegionPicker from './CityRegionPicker.jsx'
@@ -114,7 +115,7 @@ function PostingListings({ title, jobs, describe }) {
 export default function JobDiscovery({ account, active, roadmapRank, roadmapPath, resultsPath }) {
   const demo = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
     && new URLSearchParams(window.location.search).get('demo') === 'jobs'
-  const demoNvidia = demo && import.meta.env.VITE_CAREERFORGE_DEV_DEMO_NVIDIA_ROADMAP === 'true'
+  const demoNvidia = demo && frontendSetting(import.meta.env, 'DEV_DEMO_NVIDIA_ROADMAP') === 'true'
     && new URLSearchParams(window.location.search).get('nvidia-roadmap') === '1'
   const mode = demo ? 'demo' : analysisMode(import.meta.env, 'job-discovery')
   const roadmapMode = analysisMode(import.meta.env, 'job-roadmap')

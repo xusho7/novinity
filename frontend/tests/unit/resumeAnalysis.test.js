@@ -101,8 +101,8 @@ test('mock proxy is development-only and rewrites away from the production analy
   const config = mockConfig({ command: 'serve' })
   const proxy = Object.values(config.server.proxy)[0]
   assert.equal(proxy.target, 'http://127.0.0.1:8001')
-  assert.equal(proxy.rewrite('/resume/workflow/analyze'), '/__careerforge_mock/resume/workflow/analyze')
-  assert.equal(proxy.rewrite('/resume/workflow/compare'), '/__careerforge_mock/resume/workflow/compare')
+  assert.equal(proxy.rewrite('/resume/workflow/analyze'), '/__novinity_mock/resume/workflow/analyze')
+  assert.equal(proxy.rewrite('/resume/workflow/compare'), '/__novinity_mock/resume/workflow/compare')
 })
 
 test('comparison uses current job values and exact approved resume, and rejects incomplete jobs', async () => {
@@ -141,11 +141,11 @@ test('mock proxy blocks requests to missing, unrelated, or outdated mock servers
   }
   assert.deepEqual(await check(async () => { throw new Error('offline') }), { status: 503, forwarded: false })
   assert.deepEqual(await check(async () => Response.json({ mode: 'live' })), { status: 503, forwarded: false })
-  assert.deepEqual(await check(async () => Response.json({ mode: 'careerforge-resume-mock-v1' })), { status: 503, forwarded: false })
+  assert.deepEqual(await check(async () => Response.json({ mode: 'novinity-resume-mock-v1' })), { status: 503, forwarded: false })
   assert.deepEqual(await check(async (url, options) => {
-    assert.equal(url, 'http://127.0.0.1:8001/__careerforge_mock/ready')
+    assert.equal(url, 'http://127.0.0.1:8001/__novinity_mock/ready')
     assert.equal(options.redirect, 'error')
-    return Response.json({ mode: 'careerforge-resume-mock-v2' })
+    return Response.json({ mode: 'novinity-resume-mock-v2' })
   }), { status: undefined, forwarded: true })
 })
 
@@ -195,7 +195,7 @@ test('matching validates the existing server assessment without recalculating it
 test('matching failures provide fresh approval or upload guidance without exposing provider details', async () => {
   for (const [status, message] of [
     [410, /upload the resume again/i], [403, /approve both inputs again/i],
-    [503, /CAREERFORGE_JOB_MATCHING_LIVE/i], [502, /approve both inputs again/i],
+    [503, /NOVINITY_JOB_MATCHING_LIVE/i], [502, /approve both inputs again/i],
   ]) {
     await assert.rejects(requestJobMatching({}, async () => Response.json(
       { detail: 'private fixture' }, { status },
@@ -236,4 +236,18 @@ test('discovery requires its own explicit opt-in and mock mode wins only in deve
   for (const value of [undefined, 'false', 'True', true, '1']) {
     assert.equal(analysisMode({ DEV: false, VITE_CAREERFORGE_LIVE_JOB_DISCOVERY: value }, 'job-discovery'), 'disabled')
   }
+})
+
+test('Novinity flags take precedence even when empty or explicitly disabled', () => {
+  assert.equal(analysisMode({ VITE_NOVINITY_LIVE_JOB_DISCOVERY: 'true' }, 'job-discovery'), 'live')
+  for (const value of ['', 'false']) {
+    assert.equal(analysisMode({
+      VITE_NOVINITY_LIVE_JOB_ROADMAP: value, VITE_CAREERFORGE_LIVE_JOB_ROADMAP: 'true',
+    }, 'job-roadmap'), 'disabled')
+    assert.equal(analysisMode({
+      DEV: true, VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS: value,
+      VITE_CAREERFORGE_LIVE_JOB_RECOMMENDATIONS: 'true', VITE_CAREERFORGE_LIVE_AI: 'true',
+    }, 'resume-analysis'), 'disabled')
+  }
+  assert.equal(analysisMode({ DEV: true, NOVINITY_MOCK_ANALYSIS: false, CAREERFORGE_MOCK_ANALYSIS: true }, 'job-discovery'), 'disabled')
 })

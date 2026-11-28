@@ -19,7 +19,7 @@ class MockResumeBrowserTests(unittest.TestCase):
         payload = {"country": "JP", "name": "", "offset": 0}
         with TestClient(create_mock_app()) as client:
             self.assertEqual(client.post(path, json=payload).status_code, 401)
-            response = client.post(path, json=payload, headers={"Authorization": "Bearer careerforge-local-demo"})
+            response = client.post(path, json=payload, headers={"Authorization": "Bearer novinity-local-demo"})
             self.assertEqual(response.status_code, 200, response.text)
             page = response.json()
             self.assertIsNone(page["next_offset"])
@@ -34,7 +34,7 @@ class MockResumeBrowserTests(unittest.TestCase):
         with TestClient(create_mock_app()) as client:
             def post(action, payload):
                 response = client.post(f"{MOCK_PREFIX}/resume/workflow/discovery/{action}", json=payload,
-                                       headers={"Authorization": "Bearer careerforge-local-demo"})
+                                       headers={"Authorization": "Bearer novinity-local-demo"})
                 self.assertEqual(response.status_code, 200, response.text)
                 return response.json()
 
@@ -53,7 +53,7 @@ class MockResumeBrowserTests(unittest.TestCase):
 
     def test_mock_app_runs_real_workflow_with_no_external_transport(self):
         with TestClient(create_mock_app()) as client:
-            self.assertEqual(client.get(f"{MOCK_PREFIX}/ready").json(), {"mode": "careerforge-resume-mock-v2"})
+            self.assertEqual(client.get(f"{MOCK_PREFIX}/ready").json(), {"mode": "novinity-resume-mock-v2"})
             self.assertEqual(client.get(f"{MOCK_PREFIX}/applications").json(), [])
             self.assertEqual(client.post("/resume/workflow/analyze", json={}).status_code, 404)
             self.assertEqual(client.post(f"{MOCK_PREFIX}/applications", json={}).status_code, 405)
@@ -64,12 +64,12 @@ class MockResumeBrowserTests(unittest.TestCase):
                 pdf.new_page().insert_text((72, 72), FICTIONAL_RESUME)
                 uploaded = client.post(f"{MOCK_PREFIX}/resume/extract", files={
                     "file": ("fictional.pdf", pdf.tobytes(), "application/pdf"),
-                }, headers={"Authorization": "Bearer careerforge-local-demo"})
+                }, headers={"Authorization": "Bearer novinity-local-demo"})
             self.assertEqual(uploaded.status_code, 200, uploaded.text)
 
             def post(action, payload):
                 return client.post(f"{MOCK_PREFIX}/resume/workflow/{action}", json=payload,
-                                   headers={"Authorization": "Bearer careerforge-local-demo"})
+                                   headers={"Authorization": "Bearer novinity-local-demo"})
 
             started = post("start", {"extracted_text": uploaded.json()["extracted_text"]})
             self.assertEqual(started.status_code, 200, started.text)
@@ -145,7 +145,7 @@ class MockResumeBrowserTests(unittest.TestCase):
         with TestClient(create_mock_app()) as client:
             def post(action, payload):
                 response = client.post(f"{MOCK_PREFIX}/resume/workflow/discovery/{action}", json=payload,
-                                       headers={"Authorization": "Bearer careerforge-local-demo"})
+                                       headers={"Authorization": "Bearer novinity-local-demo"})
                 self.assertEqual(response.status_code, 200, response.text)
                 return response.json()
 
@@ -153,7 +153,7 @@ class MockResumeBrowserTests(unittest.TestCase):
                 document.new_page().insert_text((40, 60), text, fontsize=9)
                 upload = client.post(f"{MOCK_PREFIX}/resume/extract", files={
                     "file": ("fictional-resume.pdf", document.tobytes(), "application/pdf"),
-                }, headers={"Authorization": "Bearer careerforge-local-demo"})
+                }, headers={"Authorization": "Bearer novinity-local-demo"})
             self.assertEqual(upload.status_code, 200)
             prepared = post("preview", {"extracted_text": upload.json()["extracted_text"], "privacy": "hide"})
             outgoing = prepared["outgoing_text"]
@@ -181,7 +181,7 @@ class MockResumeBrowserTests(unittest.TestCase):
                     "session_id": base["session_id"], "version": base["version"], "rank": job["rank"],
                 })
                 url = f"{MOCK_PREFIX}/resume/workflow/matching/roadmap/"
-                headers = {"Authorization": "Bearer careerforge-local-demo"}
+                headers = {"Authorization": "Bearer novinity-local-demo"}
                 prepared = client.post(url + "prepare", json=snapshot, headers=headers).json()
                 self.assertFalse(prepared["consent_covered"])
                 self.assertNotIn(outgoing, prepared["outgoing_text"])
@@ -200,7 +200,7 @@ class MockResumeBrowserTests(unittest.TestCase):
         with TestClient(create_mock_app()) as client:
             def post(action, payload):
                 response = client.post(f"{MOCK_PREFIX}/resume/workflow/discovery/{action}", json=payload,
-                                       headers={"Authorization": "Bearer careerforge-local-demo"})
+                                       headers={"Authorization": "Bearer novinity-local-demo"})
                 self.assertEqual(response.status_code, 200, response.text)
                 return response.json()
             prepared = post("preview", {

@@ -7,7 +7,6 @@ from functools import lru_cache
 from hmac import compare_digest, digest
 from html import unescape
 from secrets import token_bytes
-import os
 from pathlib import Path
 import re
 from unicodedata import category
@@ -17,6 +16,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
+from backend.config import setting
 from backend.ai.ai_service import (
     AIAnalysisError, AIAnalysisTimeout, AIConfigurationError, AnalysisResultModel, AnalysisText,
     get_nvidia_api_key, request_nvidia_analysis,
@@ -132,13 +132,13 @@ def no_store(response):
 
 
 def enable_discovery():
-    if os.environ.get("CAREERFORGE_JOB_DISCOVERY_LIVE") != "true":
+    if setting("JOB_DISCOVERY_LIVE") != "true":
         raise HTTPException(503, "Job discovery is currently disabled.")
 
 
 def matching_key():
     enable_discovery()
-    if os.environ.get("CAREERFORGE_JOB_MATCHING_LIVE") != "true":
+    if setting("JOB_MATCHING_LIVE") != "true":
         raise HTTPException(503, "AI job matching is currently disabled.")
     try:
         return get_nvidia_api_key()
@@ -148,8 +148,8 @@ def matching_key():
 
 def local_review_mode(http: Request) -> bool:
     return (
-        os.environ.get("CAREERFORGE_JOB_DISCOVERY_LIVE") == "false"
-        and os.environ.get("CAREERFORGE_DEV_TOKYO_LOCATIONS") == "true"
+        setting("JOB_DISCOVERY_LIVE") == "false"
+        and setting("DEV_TOKYO_LOCATIONS") == "true"
         and http.client is not None
         and http.client.host in {"127.0.0.1", "::1"}
     )
@@ -172,7 +172,7 @@ DEMO_POSTINGS = tuple(
 def require_local_demo(http: Request):
     loopback = {"127.0.0.1", "::1"}
     if not (
-        os.environ.get("CAREERFORGE_DEV_JOB_DEMO") == "true"
+        setting("DEV_JOB_DEMO") == "true"
         and http.client is not None and http.client.host in loopback
         and http.url.hostname in loopback | {"localhost"}
     ):
@@ -197,13 +197,13 @@ def is_local_request(http: Request) -> bool:
 
 
 def controlled_search(http: Request) -> bool:
-    return os.environ.get("CAREERFORGE_DEV_CONTROLLED_JOB_SEARCH") == "true" and is_local_request(http)
+    return setting("DEV_CONTROLLED_JOB_SEARCH") == "true" and is_local_request(http)
 
 
 def enforce_search_credit_budget(http: Request) -> bool:
     return not (
-        os.environ.get("CAREERFORGE_ENV") == "development"
-        and os.environ.get("CAREERFORGE_DEV_UNLIMITED_JOB_SEARCH") == "true"
+        setting("ENV") == "development"
+        and setting("DEV_UNLIMITED_JOB_SEARCH") == "true"
         and is_local_request(http)
     )
 
@@ -216,8 +216,8 @@ def fictional_resume_text() -> str:
 
 def use_exact_fictional_resume(text: str, privacy: str | None, http: Request, *, demo: bool) -> bool:
     if (not demo and privacy == "keep"
-            and os.environ.get("CAREERFORGE_ENV") == "development"
-            and os.environ.get("CAREERFORGE_DEV_EXACT_FICTIONAL_RESUME") == "true"
+            and setting("ENV") == "development"
+            and setting("DEV_EXACT_FICTIONAL_RESUME") == "true"
             and controlled_search(http)):
         try:
             return text == fictional_resume_text()
@@ -518,8 +518,8 @@ def posting_for_assessment(posting, *, use_original=False):
 def require_demo_nvidia(http: Request, demo: bool):
     if not (
         demo and http.url.port == 8003
-        and os.environ.get("CAREERFORGE_DEV_DEMO_NVIDIA_ROADMAP") == "true"
-        and os.environ.get("CAREERFORGE_JOB_DISCOVERY_LIVE") == "false"
+        and setting("DEV_DEMO_NVIDIA_ROADMAP") == "true"
+        and setting("JOB_DISCOVERY_LIVE") == "false"
     ):
         raise HTTPException(404, "The fictional NVIDIA roadmap fixture is unavailable.")
     require_local_demo(http)

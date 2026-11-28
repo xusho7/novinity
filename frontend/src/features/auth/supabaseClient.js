@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { frontendSetting } from '../../services/novinityConfig.js'
 
 const projectUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
@@ -9,7 +10,7 @@ export const recoveryCallback = new URLSearchParams(window.location.hash.slice(1
 // Only the loopback mock Vite config defines this flag.
 function localMockClient() {
   const listeners = new Set()
-  const fixture = { user: { id: 'local-demo' }, access_token: 'careerforge-local-demo' }
+  const fixture = { user: { id: 'local-demo' }, access_token: 'novinity-local-demo' }
   let session = null
 
   function notify(event, next) {
@@ -27,7 +28,7 @@ function localMockClient() {
       return { data: { subscription: { unsubscribe: () => listeners.delete(listener) } } }
     },
     async signInWithPassword({ email, password }) {
-      if (email !== 'demo@example.test' || password !== 'careerforge-demo') return { error: true }
+      if (email !== 'demo@example.test' || password !== 'novinity-demo') return { error: true }
       return notify('SIGNED_IN', fixture)
     },
     async signOut() { return notify('SIGNED_OUT', null) },
@@ -40,7 +41,7 @@ function localMockClient() {
 const hostedAuthConfigured = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(projectUrl ?? '') &&
   publishableKey?.startsWith('sb_publishable_')
 
-export const supabase = import.meta.env.DEV && import.meta.env.CAREERFORGE_MOCK_ANALYSIS
+export const supabase = import.meta.env.DEV && frontendSetting(import.meta.env, 'MOCK_ANALYSIS', '') === true
   ? localMockClient()
   : hostedAuthConfigured ? createClient(projectUrl, publishableKey) : null
 

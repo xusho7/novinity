@@ -1,6 +1,5 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
-import os
 import re
 from typing import Annotated, Literal
 from uuid import UUID
@@ -8,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints, field_validator
 
+from backend.config import setting
 from backend.ai.ai_service import (
     AIAnalysisError,
     AIAnalysisTimeout,
@@ -362,7 +362,7 @@ router.add_api_route("/matching/submit", verify_matching, methods=["POST"], rout
 
 
 def analyze_matching(request: MatchingSubmitRequest, response: Response, user: AIUser) -> JobMatchingResult:
-    if os.environ.get("CAREERFORGE_JOB_MATCHING_LIVE") != "true":
+    if setting("JOB_MATCHING_LIVE") != "true":
         raise HTTPException(503, "AI job matching is currently disabled.")
     try:
         api_key = get_nvidia_api_key()
@@ -408,7 +408,7 @@ def approve_career_roadmap(request: RoadmapApprovalRequest, response: Response, 
 
 
 def roadmap_api_key():
-    if os.environ.get("CAREERFORGE_JOB_ROADMAP_LIVE") != "true":
+    if setting("JOB_ROADMAP_LIVE") != "true":
         raise HTTPException(503, "AI career roadmap generation is currently disabled.")
     try:
         return get_nvidia_api_key()
@@ -467,7 +467,7 @@ def consume_ai_approval(request: AnalysisRequest, get_api_key, user: UUID):
 
 
 def check_recommendations_enabled():
-    if os.environ.get("CAREERFORGE_JOB_RECOMMENDATIONS_LIVE") == "false":
+    if setting("JOB_RECOMMENDATIONS_LIVE", "true") != "true":
         raise HTTPException(503, "AI job recommendations are currently disabled.")
 
 

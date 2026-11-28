@@ -15,6 +15,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import requests
 
+from backend.config import setting
 from backend.jobs.job_skill_match import KeywordCoverage
 from backend.jobs.theirstack_credits import CreditLedger, RESERVATION_SECONDS
 
@@ -336,8 +337,8 @@ def lookup_locations(country, name="", offset=0):
 
 def configured_limit():
     try:
-        limit = int(os.environ.get("CAREERFORGE_DISCOVERY_CANDIDATES", "4"))
-        budget = int(os.environ.get("CAREERFORGE_DISCOVERY_DAILY_CREDITS", "12"))
+        limit = int(setting("DISCOVERY_CANDIDATES", "4"))
+        budget = int(setting("DISCOVERY_DAILY_CREDITS", "12"))
     except ValueError:
         raise DiscoveryError("The job-search budget is not configured correctly.") from None
     if not 1 <= limit <= MAX_CANDIDATES or not limit <= budget <= 200:
@@ -350,8 +351,10 @@ class PublicPostingCache:
 
     def __init__(self, clock=monotonic):
         self.clock = clock
-        ledger_path = os.environ.get("CAREERFORGE_DISCOVERY_CREDIT_LEDGER")
-        self.credit_ledger = CreditLedger(ledger_path) if ledger_path else None
+        ledger_path = setting("DISCOVERY_CREDIT_LEDGER")
+        if ledger_path is not None and not ledger_path.strip():
+            raise DiscoveryError("NOVINITY_DISCOVERY_CREDIT_LEDGER must not be empty.", "local_budget")
+        self.credit_ledger = CreditLedger(ledger_path) if ledger_path is not None else None
         self.lock = Lock()
         self.entries = OrderedDict()
         self.reserved = deque()

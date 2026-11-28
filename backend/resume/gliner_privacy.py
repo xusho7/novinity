@@ -1,7 +1,6 @@
 """Optional, offline GLiNER Small v2.1 worker for explicit resume reviews."""
 
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -20,10 +19,13 @@ _worker_slot = BoundedSemaphore(1)
 
 
 def detect(text):
-    cache = os.environ.get("CAREERFORGE_GLINER_HF_HOME")
+    # The standalone worker runs this file directly and does not need app settings.
+    from backend.config import setting
+
+    cache = setting("GLINER_HF_HOME")
     if not cache or not Path(cache).is_absolute() or not Path(cache).is_dir():
         raise RuntimeError("Local GLiNER cache is unavailable.")
-    python = os.environ.get("CAREERFORGE_GLINER_PYTHON", sys.executable)
+    python = setting("GLINER_PYTHON", sys.executable)
     if not Path(python).is_absolute():
         raise RuntimeError("Local GLiNER interpreter requires an absolute path.")
     if not _worker_slot.acquire(blocking=False):

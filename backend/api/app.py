@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator, 
 from backend.auth.supabase import require_application_user
 from backend.db.database import connect_db, get_applications as db_get_applications
 from backend.db.database import create_application, update_application, delete_application
+from backend.api.cors import configure_cors
 from backend.api.job_discovery_workflow import router as discovery_router
 from backend.api.resume import router as resume_router
 from backend.api.resume_workflow import router as resume_workflow_router
@@ -51,6 +52,7 @@ class NovinityAPI(FastAPI):
 
 
 app = NovinityAPI()
+configure_cors(app)
 app.include_router(resume_router)
 app.include_router(resume_workflow_router)
 app.include_router(discovery_router)
@@ -108,7 +110,7 @@ def write_connection():
 
 @app.get("/hello")
 def say_hello():
-    return {"message": "Hello from CareerForge!"}
+    return {"message": "Hello from Novinity!"}
 
 @app.get("/applications")
 def get_applications(user_id: ApplicationUser):

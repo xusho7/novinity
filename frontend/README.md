@@ -11,14 +11,14 @@ It lists and adds applications through the existing FastAPI
 
 ## Run locally
 
-First, start FastAPI from the CareerForge project folder in one terminal, with
+First, start FastAPI from the Novinity project folder in one terminal, with
 the existing database environment setting available:
 
 ```sh
 .venv/bin/python -B -m uvicorn backend.api.app:app --host 127.0.0.1 --port 8000
 ```
 
-In a second terminal, also starting from the CareerForge project folder:
+In a second terminal, also starting from the Novinity project folder:
 
 ```sh
 cd frontend
@@ -38,6 +38,23 @@ The page shows a loading message while waiting, an empty message if there are
 no applications, or an error message if the request fails. Missing dates display
 as "Not set". If a request fails, check the backend and reload the page.
 
+## Production browser routing
+
+Set `VITE_NOVINITY_API_BASE_URL` to the FastAPI HTTPS origin before running
+`npm run build`. Use the origin only, with no API path, query, or credentials.
+When the setting is omitted or empty, requests stay relative so local Vite
+can forward them through its existing proxy.
+
+Set the backend's `NOVINITY_CORS_ORIGINS` to the exact frontend origins as a
+comma-separated list. Include scheme and any nondefault port, with no path
+or trailing slash. Use HTTPS for deployed origins. With no origins configured,
+the backend does not grant cross-origin browser access.
+
+Publish `dist/` to Azure Static Web Apps. Vite copies
+`public/staticwebapp.config.json` into that folder. Its navigation fallback
+lets the React app handle direct visits to `/auth/callback` and
+`/reset-password`. Allow these HTTPS URLs in the existing Supabase project.
+
 ## AI discovery, matching, and roadmap availability
 
 Each frontend flag defaults to off. Only the exact value `true` enables its controls.
@@ -45,31 +62,31 @@ The flags work in normal Vite development and are embedded at build time in prod
 
 | Feature | Frontend flag | Backend flag for authorized live use |
 | --- | --- | --- |
-| AI Job Recommendations (local Vite) | `VITE_CAREERFORGE_LIVE_JOB_RECOMMENDATIONS` | `CAREERFORGE_JOB_RECOMMENDATIONS_LIVE` |
-| Job discovery and location lookup | `VITE_CAREERFORGE_LIVE_JOB_DISCOVERY` | `CAREERFORGE_JOB_DISCOVERY_LIVE` |
-| NVIDIA resume analysis for job discovery | `VITE_CAREERFORGE_LIVE_JOB_MATCHING` | `CAREERFORGE_JOB_MATCHING_LIVE` |
-| Career roadmap | `VITE_CAREERFORGE_LIVE_JOB_ROADMAP` | `CAREERFORGE_JOB_ROADMAP_LIVE` |
+| AI Job Recommendations (local Vite) | `VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS` | `NOVINITY_JOB_RECOMMENDATIONS_LIVE` |
+| Job discovery and location lookup | `VITE_NOVINITY_LIVE_JOB_DISCOVERY` | `NOVINITY_JOB_DISCOVERY_LIVE` |
+| NVIDIA resume analysis for job discovery | `VITE_NOVINITY_LIVE_JOB_MATCHING` | `NOVINITY_JOB_MATCHING_LIVE` |
+| Career roadmap | `VITE_NOVINITY_LIVE_JOB_ROADMAP` | `NOVINITY_JOB_ROADMAP_LIVE` |
 
-The browser discovery workflow needs both discovery and matching enabled.
-It first asks permission to send the exact reviewed resume to NVIDIA for up to
-three search titles. TheirStack receives only the approved search titles and
-selected location. Novinity ranks postings locally from mandatory skill keyword
-coverage and shows matched and missing keywords. Open a ranked job's **View Roadmap**
-page and separately approve sharing its job title, company, and skill keywords
-to generate a roadmap.
+The browser derives search titles locally. TheirStack receives only the search
+criteria and selected location. Novinity ranks postings locally using resume
+skills. Open a ranked job's **View Roadmap** page and separately approve the
+job title, company, and skill information before generating an NVIDIA roadmap.
+
+Legacy `VITE_CAREERFORGE_*` and `CAREERFORGE_*` names still work. The corresponding
+Novinity name wins when present, including an empty value or `false`.
 
 To display the controls on localhost without enabling backend provider calls,
 start the normal frontend with the flags you want. For example, from `frontend/`:
 
 ```sh
-VITE_CAREERFORGE_LIVE_JOB_DISCOVERY=true \
-VITE_CAREERFORGE_LIVE_JOB_MATCHING=true \
-VITE_CAREERFORGE_LIVE_JOB_ROADMAP=true \
+VITE_NOVINITY_LIVE_JOB_DISCOVERY=true \
+VITE_NOVINITY_LIVE_JOB_MATCHING=true \
+VITE_NOVINITY_LIVE_JOB_ROADMAP=true \
 npm run dev -- --host localhost --port 5173 --strictPort
 ```
 
 Keep the corresponding backend flags unset or explicitly `false` for offline use.
-Set `CAREERFORGE_JOB_RECOMMENDATIONS_LIVE=false` explicitly to block NVIDIA
+Set `NOVINITY_JOB_RECOMMENDATIONS_LIVE=false` explicitly to block NVIDIA
 recommendations during offline preparation. An unset recommendations backend
 flag preserves the existing API behavior. The independent recommendations
 frontend flag applies to normal Vite development.
@@ -90,12 +107,12 @@ Never use a `VITE_` variable for a provider key.
 
 For offline local resume review in the matching workflow, bind FastAPI to
 `127.0.0.1`, use `--no-proxy-headers`, and set
-`CAREERFORGE_DEV_TOKYO_LOCATIONS=true` with `CAREERFORGE_JOB_DISCOVERY_LIVE=false`.
+`NOVINITY_DEV_TOKYO_LOCATIONS=true` with `NOVINITY_JOB_DISCOVERY_LIVE=false`.
 For a future approved live run, set the fixture flag to `false`; the live
 discovery flag also takes precedence over the fixture.
 
-For a one-posting live job search, set `CAREERFORGE_DISCOVERY_CANDIDATES=1` and
-`CAREERFORGE_DISCOVERY_DAILY_CREDITS=1` for that backend process. These limits
+For a one-posting live job search, set `NOVINITY_DISCOVERY_CANDIDATES=1` and
+`NOVINITY_DISCOVERY_DAILY_CREDITS=1` for that backend process. These limits
 apply to job postings, separately from location lookups. Choosing a country can
 load a location page immediately. Searching cities, loading more, or retrying can
 each request another page. A one-request location test needs a separate

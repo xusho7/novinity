@@ -12,7 +12,7 @@ const sessionsByEmail = {
   'user-b@example.test': { user: { id: 'b' }, access_token: 'fixture-b' },
 }
 const subscribers = new Set()
-const sessionKey = 'careerforge-browser-fixture-session'
+const sessionKey = 'novinity-browser-fixture-session'
 function changeSession(session, event) {
   if (session) sessionStorage.setItem(sessionKey, JSON.stringify(session))
   else sessionStorage.removeItem(sessionKey)
@@ -456,10 +456,14 @@ async function run() {
   await until(() => button('Update password'), 'Valid recovery did not open the reset form')
   expect(requests.length === 0, 'Recovery session loaded Applications')
   root.unmount()
+  localStorage.removeItem('novinity-password-recovery')
+  localStorage.setItem('careerforge-password-recovery', '1')
   history.replaceState(null, '', '/#/applications')
   root = mount()
   await until(() => button('Request a new link'), 'Restored recovery session bypassed the recovery screen')
-  expect(!button('Update password') && requests.length === 0, 'A restored session enabled reset or Applications')
+  expect(!button('Update password') && requests.length === 0 &&
+    localStorage.getItem('novinity-password-recovery') === '1' && !localStorage.getItem('careerforge-password-recovery'),
+    'A restored recovery marker should migrate without enabling reset or Applications')
   changeSession(sessionsByEmail['user-a@example.test'], 'PASSWORD_RECOVERY')
   await until(() => button('Update password'), 'Fresh recovery event did not reopen reset')
   fill('[name="password"]', '12345678901')

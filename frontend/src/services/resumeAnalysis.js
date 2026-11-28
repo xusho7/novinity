@@ -1,24 +1,26 @@
 import { validateJobDescription } from './jobDescription.js'
+import { frontendSetting } from './novinityConfig.js'
 
 export function resumeUiText(message) {
   return message.replace(/([rR])ésumé/g, '$1esume')
 }
 
 export function analysisMode(env, feature) {
-  if (env.DEV && env.CAREERFORGE_MOCK_ANALYSIS === true) return 'mock'
+  if (env.DEV && frontendSetting(env, 'MOCK_ANALYSIS', '') === true) return 'mock'
   if (feature === 'job-discovery') {
-    return env.VITE_CAREERFORGE_LIVE_JOB_DISCOVERY === 'true' ? 'live' : 'disabled'
+    return frontendSetting(env, 'LIVE_JOB_DISCOVERY') === 'true' ? 'live' : 'disabled'
   }
   if (feature === 'job-matching') {
-    return env.VITE_CAREERFORGE_LIVE_JOB_MATCHING === 'true' ? 'live' : 'disabled'
+    return frontendSetting(env, 'LIVE_JOB_MATCHING') === 'true' ? 'live' : 'disabled'
   }
   if (feature === 'job-roadmap') {
-    return env.VITE_CAREERFORGE_LIVE_JOB_ROADMAP === 'true' ? 'live' : 'disabled'
+    return frontendSetting(env, 'LIVE_JOB_ROADMAP') === 'true' ? 'live' : 'disabled'
   }
-  if (env.DEV && feature === 'resume-analysis' && env.VITE_CAREERFORGE_LIVE_JOB_RECOMMENDATIONS === 'true') {
-    return 'live'
+  if (env.DEV && feature === 'resume-analysis') {
+    const configured = frontendSetting(env, 'LIVE_JOB_RECOMMENDATIONS')
+    if (configured !== undefined) return configured === 'true' ? 'live' : 'disabled'
   }
-  return env.VITE_CAREERFORGE_LIVE_AI === 'true' ? 'live' : 'disabled'
+  return frontendSetting(env, 'LIVE_AI') === 'true' ? 'live' : 'disabled'
 }
 
 export function approvedAnalysisPayload(approval, sessionId, version, now = Date.now()) {
@@ -105,7 +107,7 @@ async function requestResult(action, payload, fields, fetchAnalysis) {
   }
   if (response.status === 503) {
     if (action === 'matching/analyze') {
-      throw new Error('Job matching is unavailable on the backend. For local testing, check CAREERFORGE_JOB_MATCHING_LIVE and the backend NVIDIA configuration, then approve both inputs again.')
+      throw new Error('Job matching is unavailable on the backend. For local testing, check NOVINITY_JOB_MATCHING_LIVE and the backend NVIDIA configuration, then approve both inputs again.')
     }
     throw new Error(`AI analysis is unavailable. Check the Novinity server configuration and approve ${approvalTarget} again before retrying.`)
   }

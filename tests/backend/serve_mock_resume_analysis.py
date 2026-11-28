@@ -32,7 +32,7 @@ from tests.backend.mock_resume_analysis import EVIDENCE, FICTIONAL_RESUME, MOCK_
 from backend.api.job_discovery_workflow import RESUME_ANALYSIS_PROMPT
 from tests.backend.test_resume_analysis import mock_provider_response
 
-MOCK_PREFIX = "/__careerforge_mock"
+MOCK_PREFIX = "/__novinity_mock"
 
 
 class MockPostingCache(PublicPostingCache):
@@ -264,7 +264,7 @@ async def mock_transport(_app):
 
 
 def require_mock_user(credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
-    if credentials is None or credentials.credentials != "careerforge-local-demo":
+    if credentials is None or credentials.credentials != "novinity-local-demo":
         raise HTTPException(401, "Sign in with the local mock account.")
     return UUID(int=1)
 
@@ -279,7 +279,7 @@ def create_mock_app():
 
     @app.get(f"{MOCK_PREFIX}/ready")
     def ready():
-        return {"mode": "careerforge-resume-mock-v2"}
+        return {"mode": "novinity-resume-mock-v2"}
 
     @app.get(f"{MOCK_PREFIX}/applications")
     def applications():
@@ -289,7 +289,7 @@ def create_mock_app():
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory(prefix="careerforge-mock-") as directory:
+    with TemporaryDirectory(prefix="novinity-mock-") as directory:
         fixture = Path(directory) / "fictional-resume.pdf"
         with pymupdf.open() as pdf:
             pdf.new_page().insert_text((72, 72), FICTIONAL_RESUME)
