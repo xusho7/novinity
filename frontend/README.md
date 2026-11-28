@@ -62,7 +62,7 @@ The flags work in normal Vite development and are embedded at build time in prod
 
 | Feature | Frontend flag | Backend flag for authorized live use |
 | --- | --- | --- |
-| AI Job Recommendations (local Vite) | `VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS` | `NOVINITY_JOB_RECOMMENDATIONS_LIVE` |
+| AI Job Recommendations | `VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS` | `NOVINITY_JOB_RECOMMENDATIONS_LIVE` |
 | Job discovery and location lookup | `VITE_NOVINITY_LIVE_JOB_DISCOVERY` | `NOVINITY_JOB_DISCOVERY_LIVE` |
 | NVIDIA resume analysis for job discovery | `VITE_NOVINITY_LIVE_JOB_MATCHING` | `NOVINITY_JOB_MATCHING_LIVE` |
 | Career roadmap | `VITE_NOVINITY_LIVE_JOB_ROADMAP` | `NOVINITY_JOB_ROADMAP_LIVE` |
@@ -88,8 +88,14 @@ npm run dev -- --host localhost --port 5173 --strictPort
 Keep the corresponding backend flags unset or explicitly `false` for offline use.
 Set `NOVINITY_JOB_RECOMMENDATIONS_LIVE=false` explicitly to block NVIDIA
 recommendations during offline preparation. An unset recommendations backend
-flag preserves the existing API behavior. The independent recommendations
-frontend flag applies to normal Vite development.
+flag preserves the existing API behavior outside the production container.
+
+For Azure, set the GitHub `production` environment variable
+`VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS` to `true` before building and
+uploading the frontend. The release workflow otherwise builds it as `false`.
+Set `NOVINITY_JOB_RECOMMENDATIONS_LIVE=true` and configure the
+`NVIDIA_API_KEY` secret reference separately on the backend. A backend
+setting cannot change a frontend bundle that was already built.
 The browser's flags do not grant API access or authorize disclosure. To test the
 working flows without external requests, run
 `node testing/browser-regression.mjs normal-enabled` from `frontend/`.

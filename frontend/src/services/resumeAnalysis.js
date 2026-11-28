@@ -16,7 +16,7 @@ export function analysisMode(env, feature) {
   if (feature === 'job-roadmap') {
     return frontendSetting(env, 'LIVE_JOB_ROADMAP') === 'true' ? 'live' : 'disabled'
   }
-  if (env.DEV && feature === 'resume-analysis') {
+  if (feature === 'resume-analysis') {
     const configured = frontendSetting(env, 'LIVE_JOB_RECOMMENDATIONS')
     if (configured !== undefined) return configured === 'true' ? 'live' : 'disabled'
   }

@@ -14,11 +14,16 @@ test('live analysis requires explicit opt-in and isolated mock mode takes preced
   }), 'mock')
 })
 
-test('local recommendations opt-in preserves existing Job Comparison configuration', () => {
+test('recommendations opt-in works in development and production without enabling Job Comparison', () => {
   const local = { DEV: true, VITE_CAREERFORGE_LIVE_JOB_RECOMMENDATIONS: 'true' }
   assert.equal(analysisMode(local, 'resume-analysis'), 'live')
   assert.equal(analysisMode(local, 'job-comparison'), 'disabled')
-  assert.equal(analysisMode({ ...local, DEV: false }, 'resume-analysis'), 'disabled')
+  const production = { DEV: false, VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS: 'true', NOVINITY_MOCK_ANALYSIS: true }
+  assert.equal(analysisMode(production, 'resume-analysis'), 'live')
+  for (const feature of ['job-comparison', 'job-discovery', 'job-matching', 'job-roadmap']) {
+    assert.equal(analysisMode(production, feature), 'disabled')
+  }
+  assert.equal(analysisMode({ DEV: false }, 'resume-analysis'), 'disabled')
   assert.equal(analysisMode({ ...local, VITE_CAREERFORGE_LIVE_JOB_RECOMMENDATIONS: 'false' }, 'resume-analysis'), 'disabled')
   assert.equal(analysisMode({ ...local, CAREERFORGE_MOCK_ANALYSIS: true }, 'resume-analysis'), 'mock')
   assert.equal(analysisMode({ ...local, VITE_CAREERFORGE_LIVE_AI: 'true' }, 'job-comparison'), 'live')
@@ -245,7 +250,7 @@ test('Novinity flags take precedence even when empty or explicitly disabled', ()
       VITE_NOVINITY_LIVE_JOB_ROADMAP: value, VITE_CAREERFORGE_LIVE_JOB_ROADMAP: 'true',
     }, 'job-roadmap'), 'disabled')
     assert.equal(analysisMode({
-      DEV: true, VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS: value,
+      DEV: false, VITE_NOVINITY_LIVE_JOB_RECOMMENDATIONS: value,
       VITE_CAREERFORGE_LIVE_JOB_RECOMMENDATIONS: 'true', VITE_CAREERFORGE_LIVE_AI: 'true',
     }, 'resume-analysis'), 'disabled')
   }
